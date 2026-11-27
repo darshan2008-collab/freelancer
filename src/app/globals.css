@@ -1,26 +1,382 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg-primary: #FFFFFF;
+    --bg-secondary: #F6F5FF;
+    --color-primary: #5665F5;
+    --color-primary-hover: #4351E8;
+    --color-secondary: #A78BFA;
+    --color-accent: #DFF7FF;
+    --text-main: #172033;
+    --text-muted: #737B91;
+    --border-subtle: #E9EAF2;
+  }
+
+  * {
+    border-color: #E9EAF2;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  body {
+    background-color: #FFFFFF;
+    color: #172033;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* Force light theme always */
+  @media (prefers-color-scheme: dark) {
+    body {
+      background-color: #FFFFFF !important;
+      color: #172033 !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Custom premium styling */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(233, 234, 242, 0.8);
+}
+
+.glass-nav {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid #E9EAF2;
+}
+
+.gradient-hero-glow {
+  background: radial-gradient(circle at 50% 30%, rgba(86, 101, 245, 0.12) 0%, rgba(167, 139, 250, 0.08) 45%, rgba(223, 247, 255, 0) 70%);
+}
+
+.gradient-card-border {
+  position: relative;
+  border-radius: 1.25rem;
+  background: linear-gradient(135deg, rgba(86, 101, 245, 0.15), rgba(167, 139, 250, 0.1), rgba(223, 247, 255, 0.3));
+  padding: 1px;
+}
+
+.gradient-card-inner {
+  border-radius: calc(1.25rem - 1px);
+  background: #FFFFFF;
+}
+
+.soft-shadow {
+  box-shadow: 0 10px 30px -10px rgba(86, 101, 245, 0.08), 0 4px 12px -2px rgba(23, 32, 51, 0.04);
+}
+
+.hover-lift {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 35px -10px rgba(86, 101, 245, 0.14), 0 8px 16px -4px rgba(23, 32, 51, 0.06);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F6F5FF;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Floating animation utilities (pure GPU translate3d) */
+@keyframes floatSlow {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -10px, 0) rotate(1deg); }
+}
+
+@keyframes floatReverse {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, 12px, 0) rotate(-1deg); }
+}
+
+@keyframes pulseSubtle {
+  0%, 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  50% { opacity: 0.9; transform: translate3d(0, 0, 0) scale(1.015); }
+}
+
+/* Smooth GPU Scroll Reveal System */
+.scroll-reveal {
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scroll-reveal--fade-up {
+  transform: translate3d(0, 28px, 0);
+}
+
+.scroll-reveal--fade-left {
+  transform: translate3d(-28px, 0, 0);
+}
+
+.scroll-reveal--fade-right {
+  transform: translate3d(28px, 0, 0);
+}
+
+.scroll-reveal--zoom-in {
+  transform: translate3d(0, 16px, 0) scale(0.96);
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-reverse {
+  animation: floatReverse 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-pulse-subtle {
+  animation: pulseSubtle 4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* 3D Coverflow Stage */
+.coverflow-stage {
+  perspective: 1200px;
+  perspective-origin: center 50%;
+  transform-style: preserve-3d;
+  contain: layout style;
+}
+
+/* Infinite Marquee Flow (GPU translate3d) */
+@keyframes marqueeLeft {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee-flow {
+  display: flex;
+  width: max-content;
+  animation: marqueeLeft 35s linear infinite;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.animate-marquee-flow:hover {
+  animation-play-state: paused !important;
+}
+
+/* 3D Rotating Cylinder Carousel for Team Members - Pure GPU, Ultra-Smooth, Zero-Lag */
+@keyframes autoRun3d {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(-360deg);
+  }
+}
+
+.card-3d-stage {
+  perspective: 1200px;
+  perspective-origin: center center;
+}
+
+.card-3d {
+  position: relative;
+  width: 140px;
+  height: 195px;
+  transform-style: preserve-3d;
+  animation: autoRun3d 24s linear infinite;
+  will-change: transform;
+}
+
+.card-3d-item {
+  position: absolute;
+  width: 140px;
+  height: 195px;
+  top: 50%;
+  left: 50%;
+  margin-top: -97.5px;
+  margin-left: -70px;
+  transform-origin: center center;
+  backface-visibility: hidden;
+  will-change: transform;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.card-3d:hover,
+.card-3d:hover .card-3d-item {
+  animation-play-state: paused !important;
+}
+
+.card-3d.is-paused,
+.card-3d.is-paused .card-3d-item {
+  animation-play-state: paused !important;
+}
+
+/* Service Cards Corner-Sweep Morph Animation (Isolated Paint/Layout for Zero-Lag Hover) */
+.service-morph-card {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  border-radius: 1.5rem;
+  cursor: pointer;
+  contain: layout paint style;
+  transform: translateZ(0);
+}
+
+.service-morph-card::before,
+.service-morph-card::after {
+  position: absolute;
+  content: "";
+  width: 18%;
+  height: 22%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: transparent;
+  pointer-events: none;
+  z-index: 1;
+  transition: width 0.5s ease, height 0.5s ease, border-radius 0.5s ease, background-color 0.5s ease, color 0.35s ease, z-index 0s linear 0.5s;
+}
+
+.service-morph-card::before {
+  top: 0;
+  right: 0;
+  background-color: #E0E4FF;
+  border-radius: 0 1.5rem 0 100%;
+}
+
+.service-morph-card::after {
+  bottom: 0;
+  left: 0;
+  background-color: #EDE9FE;
+  border-radius: 0 100% 0 1.5rem;
+}
+
+.service-morph-card:hover::before,
+.service-morph-card:hover::after {
+  width: 100%;
+  height: 100%;
+  border-radius: 1.5rem;
+  z-index: 10;
+  transition: width 0.5s ease, height 0.5s ease, border-radius 0.5s ease, background-color 0.5s ease, color 0.35s ease 0.15s, z-index 0s;
+}
+
+.service-morph-card:hover::before {
+  background-color: #7C66F5;
+}
+
+.service-morph-card:hover::after {
+  content: attr(data-hover);
+  background-color: #5665F5;
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(23, 32, 51, 0.2);
+}
+
+/* Why Choose Us Animated Slider (GPU-Composited translate3d for Silky 60fps Zero-Lag) */
+.why-slider {
+  width: 100%;
+  height: var(--height);
+  overflow: hidden;
+  contain: layout paint;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10% 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 10% 90%, transparent);
+}
+
+.why-slider .list {
+  display: flex;
+  width: 100%;
+  min-width: calc(var(--width) * var(--quantity));
+  height: var(--height);
+  position: relative;
+}
+
+.why-slider .list .item {
+  width: var(--width);
+  height: var(--height);
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 8px 12px;
+  will-change: transform;
+  animation: autoRunWhy 18s linear infinite;
+  transition: filter 0.35s ease, opacity 0.35s ease;
+  animation-delay: calc((18s / var(--quantity)) * (var(--position) - 1) - 18s) !important;
+}
+
+@keyframes autoRunWhy {
+  from {
+    transform: translate3d(calc(var(--width) * var(--quantity)), 0, 0);
+  }
+  to {
+    transform: translate3d(calc(var(--width) * -1), 0, 0);
+  }
+}
+
+.why-slider:hover .item {
+  animation-play-state: paused !important;
+  filter: grayscale(1);
+  opacity: 0.72;
+}
+
+.why-slider .item:hover {
+  filter: grayscale(0) !important;
+  opacity: 1 !important;
+  z-index: 20;
+}
+
+.why-slider .item > div {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.why-slider .item:hover > div {
+  transform: translate3d(0, -5px, 0);
+}
+
+.why-slider[data-reverse="true"] .item {
+  animation: reversePlayWhy 18s linear infinite;
+  animation-delay: calc((18s / var(--quantity)) * (var(--position) - 1) - 18s) !important;
+}
+
+@keyframes reversePlayWhy {
+  from {
+    transform: translate3d(calc(var(--width) * -1), 0, 0);
+  }
+  to {
+    transform: translate3d(calc(var(--width) * var(--quantity)), 0, 0);
+  }
 }

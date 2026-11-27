@@ -1,0 +1,153 @@
+'use client';
+
+import React, { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useApp } from '@/context/AppContext';
+import {
+  Search,
+  Sparkles,
+  ArrowRight,
+  Code2
+} from 'lucide-react';
+
+export default function HeroSection() {
+  const router = useRouter();
+  const { openAuthModal, siteContent } = useApp();
+  const [searchTerm, setSearchTerm] = useState('');
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.muted = true;
+      videoRef.current.defaultMuted = true;
+      const playPromise = videoRef.current.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {});
+      }
+    }
+  }, []);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchTerm.trim()) {
+      router.push(`/projects/new?title=${encodeURIComponent(searchTerm.trim())}`);
+    } else {
+      router.push('/projects/new');
+    }
+  };
+
+  const trendingTags = ['Hardware Solutions', 'Software Solutions', 'Full Stack', 'Cybersecurity', 'Mobile App', 'Video Editing'];
+
+  return (
+    <section className="relative pt-12 pb-20 md:pt-20 md:pb-28 overflow-hidden bg-white">
+      {/* Background Video Layer with Bright, Crisp Visibility & Clean Overlay */}
+      <div className="absolute inset-0 w-full h-full overflow-hidden z-0 pointer-events-none">
+        <video
+          ref={videoRef}
+          autoPlay
+          loop
+          muted
+          playsInline
+          poster="/videos/frame0.jpg"
+          preload="auto"
+          className="w-full h-full object-cover object-center opacity-85 sm:opacity-90 brightness-[1.18] contrast-[1.06] transform-gpu transition-opacity duration-700"
+        >
+          <source src="/videos/hero-bg.mp4" type="video/mp4" />
+        </video>
+        {/* Light airy translucent overlay for bright background & crisp text readability */}
+        <div className="absolute inset-0 bg-white/30 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-b from-white/25 via-transparent to-white/75 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-tr from-[#5665F5]/5 via-transparent to-[#A78BFA]/5 pointer-events-none" />
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="text-center max-w-4xl mx-auto">
+          {/* Eyebrow Pill */}
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-[#E9EAF2] shadow-sm mb-6 animate-pulse-subtle">
+            <span className="flex h-2 w-2 rounded-full bg-[#5665F5]"></span>
+            <span className="text-xs font-bold text-[#172033] tracking-wide flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-[#5665F5]" />
+              {siteContent?.bannerAnnouncement || 'Hardware, Software & Video Editing Studio'}
+            </span>
+            <span className="text-[10px] bg-[#F6F5FF] text-[#5665F5] font-semibold px-2 py-0.5 rounded-full border border-[#5665F5]/20">
+              In-House Core Team
+            </span>
+          </div>
+
+          {/* Main Headline */}
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-[#0f172a] tracking-tight leading-[1.1] mb-6 drop-shadow-sm">
+            {siteContent?.heroHeadline || 'Hardware, Software &'}{' '}
+            <span className="bg-gradient-to-r from-[#5665F5] via-[#7C66F5] to-[#A78BFA] bg-clip-text text-transparent">
+              {siteContent?.heroHighlight || 'Video Editing Studio.'}
+            </span>
+          </h1>
+
+          {/* Supporting Text */}
+          <p className="text-base sm:text-lg md:text-xl text-[#334155] font-medium leading-relaxed max-w-2xl mx-auto mb-10 drop-shadow-sm">
+            {siteContent?.heroSubtext || 'Share your project idea with our dedicated in-house team. We engineer custom hardware solutions, scalable software applications, and 4K video edits — quoted transparently in ₹ INR.'}
+          </p>
+
+          {/* Two CTA Buttons */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10">
+            <Link
+              href="/projects/new"
+              className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-[#5665F5] hover:bg-[#4351E8] text-white font-bold text-sm shadow-xl shadow-[#5665F5]/25 hover:shadow-2xl hover:shadow-[#5665F5]/35 hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2"
+            >
+              <span>Place Your Project Idea</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+
+            <Link
+              href="/categories"
+              className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white hover:bg-[#F6F5FF] text-[#172033] font-bold text-sm border border-[#E9EAF2] hover:border-[#5665F5]/40 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2"
+            >
+              <Code2 className="w-4 h-4 text-[#5665F5]" />
+              <span>Explore Our Services</span>
+            </Link>
+          </div>
+
+          {/* Search Bar */}
+          <div className="max-w-2xl mx-auto">
+            <form
+              onSubmit={handleSearch}
+              className="glass-panel bg-white/95 backdrop-blur-md p-2 rounded-2xl shadow-xl border border-[#E9EAF2] flex flex-col sm:flex-row items-center gap-2"
+            >
+              <div className="relative flex-1 w-full flex items-center pl-3">
+                <Search className="w-5 h-5 text-[#5665F5] flex-shrink-0" />
+                <input
+                  type="text"
+                  placeholder="Describe your idea (e.g. Hardware IoT, Website, Video Editing)..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full px-3 py-2.5 text-xs sm:text-sm text-[#172033] placeholder:text-[#737B91] bg-transparent focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full sm:w-auto px-6 py-3 bg-[#172033] hover:bg-[#111827] text-white rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center justify-center gap-1.5 flex-shrink-0 shadow-sm cursor-pointer"
+              >
+                <span>Start Project</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
+
+            {/* Trending tags */}
+            <div className="flex flex-wrap items-center justify-center gap-2 mt-3 text-xs text-[#737B91]">
+              <span className="font-semibold text-[#172033] text-[11px]">We Build:</span>
+              {trendingTags.map((tag) => (
+                <Link
+                  key={tag}
+                  href={`/projects/new?category=${encodeURIComponent(tag)}`}
+                  className="px-2.5 py-1 rounded-full bg-white hover:bg-[#F6F5FF] text-[#172033] hover:text-[#5665F5] border border-[#E9EAF2] text-[11px] font-medium transition-all"
+                >
+                  {tag}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
