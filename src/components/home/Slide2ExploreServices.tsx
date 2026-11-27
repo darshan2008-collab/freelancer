@@ -84,36 +84,36 @@ export default function Slide2ExploreServices() {
                   data-hover="Order Service →"
                   className="service-morph-card p-6 border border-[#E9EAF2] hover:border-[#5665F5] shadow-sm hover:shadow-xl transition-shadow duration-300 group flex flex-col justify-between min-h-[250px] h-full"
                 >
-                <div className="relative z-[2]">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${category.gradient || 'from-[#5665F5] to-[#7C66F5]'} text-white flex items-center justify-center transition-transform group-hover:scale-110 shadow-md`}>
-                      <IconComponent className="w-6 h-6" />
+                  <div className="relative z-[2]">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${category.gradient || 'from-[#5665F5] to-[#7C66F5]'} text-white flex items-center justify-center transition-transform group-hover:scale-110 shadow-md`}>
+                        <IconComponent className="w-6 h-6" />
+                      </div>
+                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                        Based on Scope
+                      </span>
                     </div>
-                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-                      Based on Scope
+
+                    <h3 className="font-bold text-base text-[#172033] mb-2">
+                      {category.name}
+                    </h3>
+
+                    <p className="text-xs text-[#737B91] leading-relaxed line-clamp-3">
+                      {category.description}
+                    </p>
+                  </div>
+
+                  <div className="relative z-[2] mt-5 pt-4 border-t border-[#E9EAF2] flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-1.5 text-slate-700 font-semibold text-[11px]">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>Custom Quote (₹ INR)</span>
+                    </div>
+                    <span className="text-[#5665F5] font-bold flex items-center gap-1">
+                      <span>Order Service</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </span>
                   </div>
-
-                  <h3 className="font-bold text-base text-[#172033] mb-2">
-                    {category.name}
-                  </h3>
-
-                  <p className="text-xs text-[#737B91] leading-relaxed line-clamp-3">
-                    {category.description}
-                  </p>
-                </div>
-
-                <div className="relative z-[2] mt-5 pt-4 border-t border-[#E9EAF2] flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-1.5 text-slate-700 font-semibold text-[11px]">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Custom Quote (₹ INR)</span>
-                  </div>
-                  <span className="text-[#5665F5] font-bold flex items-center gap-1">
-                    <span>Order Service</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-              </Link>
+                </Link>
               </ScrollReveal>
             );
           })}
