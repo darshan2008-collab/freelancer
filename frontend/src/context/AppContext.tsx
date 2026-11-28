@@ -828,8 +828,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logoutUser = () => {
-    const defaultUser = users.find(u => u.role === 'client') || users[0] || DEFAULT_GUEST_USER;
-    setCurrentUser(defaultUser);
+    setCurrentUserState(DEFAULT_GUEST_USER);
+    try {
+      localStorage.removeItem('devsphere_current_user');
+    } catch {
+      // ignore
+    }
   };
 
   const toggleSaveFreelancer = (id: string) => {
