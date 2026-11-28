@@ -53,7 +53,7 @@ export default function Footer() {
               {subscribed ? (
                 <div className="flex items-center gap-2 p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-2xl text-xs font-semibold">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  <span>You are subscribed! Welcome to NEXTERA Technologies Weekly.</span>
+                  <span>You are subscribed! Welcome to NEXTZOVA Weekly.</span>
                 </div>
               ) : (
                 <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2.5 max-w-md w-full">
@@ -242,7 +242,7 @@ export default function Footer() {
               <ShieldCheck className="w-4 h-4 shrink-0" />
               <span>100% In-House Team Delivery</span>
             </span>
-            <span className="whitespace-nowrap">© 2026 NEXTERA Technologies. All rights reserved.</span>
+            <span className="whitespace-nowrap">© 2026 NEXTZOVA. All rights reserved.</span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center lg:justify-end gap-x-5 gap-y-2 whitespace-nowrap">
@@ -256,7 +256,7 @@ export default function Footer() {
               Sign In / Portal
             </Link>
             <span className="flex items-center gap-1 text-[#737B91]">
-              Crafted with <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500 inline shrink-0" /> by NEXTERA Technologies
+              Crafted with <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500 inline shrink-0" /> by NEXTZOVA
             </span>
           </div>
         </div>

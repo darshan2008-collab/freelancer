@@ -263,8 +263,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const saved = localStorage.getItem('devsphere_site_content');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.studioName === 'DevSphere') {
-          parsed.studioName = 'NEXTERA';
+        if (parsed.studioName === 'DevSphere' || parsed.studioName === 'NEXTERA') {
+          parsed.studioName = 'NEXTZOVA';
           parsed.studioTagline = 'Technologies';
         }
         return { ...DEFAULT_SITE_CONTENT, ...parsed };

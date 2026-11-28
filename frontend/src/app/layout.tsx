@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'NEXTERA Technologies | Hardware, Software & Video Editing Studio',
+  title: 'NEXTZOVA | Hardware, Software & Video Editing Studio',
   description: 'Where Great Ideas Meet Exceptional Developers. Connect with verified elite software developers, AI engineers, and DevOps architects.',
 };
 

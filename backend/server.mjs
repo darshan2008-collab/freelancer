@@ -58,7 +58,7 @@ const server = http.createServer(async (req, res) => {
       const db = readDatabase();
       return sendJson(res, 200, {
         ok: true,
-        service: 'NEXTERA Technologies Backend API',
+        service: 'NEXTZOVA Backend API',
         database: db.meta,
         counts: {
           teamMembers: (db.teamMembers || []).length,
@@ -100,5 +100,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`[Backend] NEXTERA Technologies server running at http://localhost:${PORT}`);
+  console.log(`[Backend] NEXTZOVA server running at http://localhost:${PORT}`);
 });

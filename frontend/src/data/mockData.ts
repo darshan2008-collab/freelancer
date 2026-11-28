@@ -135,7 +135,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   activeClients: 'Dedicated Support',
   techCategories: '3 Core Pillars',
   platformFeePercent: 0,
-  studioName: 'NEXTERA',
+  studioName: 'NEXTZOVA',
   studioTagline: 'Technologies',
   contactEmail: 'studio@devsphere.studio',
   contactPhone: '+91 98765 43210',

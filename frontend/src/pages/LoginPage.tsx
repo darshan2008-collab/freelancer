@@ -555,7 +555,7 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
               </div>
               <div>
                 <h3 className="text-base font-extrabold text-[#172033]">Sign in with Google</h3>
-                <p className="text-[11px] text-[#737B91]">Continue to NEXTERA Technologies</p>
+                <p className="text-[11px] text-[#737B91]">Continue to NEXTZOVA</p>
               </div>
             </div>
 

@@ -70,7 +70,7 @@ export default function Navbar() {
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5 leading-none">
                 <span className="font-black text-base sm:text-lg text-[#0f172a] tracking-tight group-hover:text-[#5665F5] transition-colors">
-                  {siteContent?.studioName || 'NEXTERA'}
+                  {siteContent?.studioName || 'NEXTZOVA'}
                 </span>
                 <span className="hidden xs:inline-block sm:inline-block text-[8px] sm:text-[9px] bg-gradient-to-r from-[#5665F5]/15 to-[#06B6D4]/15 text-[#5665F5] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full border border-[#5665F5]/20 uppercase tracking-wider whitespace-nowrap">
                   STUDIO
