@@ -69,7 +69,7 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
     setResetSent(false);
   }, [initialMode]);
 
-  // Handle Google OAuth Callback (?google_auth=... or ?google_error=...)
+  // Handle Google OAuth Callback (?google_auth=..., ?google_error=..., or #access_token=...)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
@@ -101,6 +101,38 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
       } catch {
         setError('Unable to complete Google sign-in. Please try again.');
         window.history.replaceState({}, '', '/login');
+      }
+      return;
+    }
+
+    // Handle Implicit Token flow (#access_token=...) when server has no GOOGLE_CLIENT_SECRET env
+    if (window.location.hash && window.location.hash.includes('access_token=')) {
+      const hashParams = new URLSearchParams(window.location.hash.substring(1));
+      const accessToken = hashParams.get('access_token');
+      if (accessToken) {
+        fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        })
+          .then((r) => r.json())
+          .then((googleUser) => {
+            if (googleUser?.email) {
+              loginWithGoogleProfile({
+                name: googleUser.name || googleUser.email.split('@')[0],
+                email: googleUser.email,
+                avatar: googleUser.picture || '',
+              });
+              setSuccessMsg(`Signed in with Google as ${googleUser.name || googleUser.email}!`);
+              window.history.replaceState({}, '', '/login');
+              setTimeout(() => navigate('/dashboard/client'), 400);
+            } else {
+              setError('Unable to read Google profile. Please try again.');
+              window.history.replaceState({}, '', '/login');
+            }
+          })
+          .catch(() => {
+            setError('Google sign-in failed. Please try again.');
+            window.history.replaceState({}, '', '/login');
+          });
       }
     }
   }, []);

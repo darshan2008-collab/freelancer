@@ -16,19 +16,18 @@ export async function handleAuthRoutes(req, res, pathname) {
   // 0A. Google OAuth Initiate
   if (pathname === '/api/auth/google' && req.method === 'GET') {
     const origin = getRequestOrigin(req);
-    if (!GOOGLE_CLIENT_SECRET) {
-      res.writeHead(302, {
-        Location: `${origin}/login?google_error=${encodeURIComponent('GOOGLE_CLIENT_SECRET is not configured on the server yet.')}`,
-      });
-      res.end();
-      return;
-    }
 
-    const redirectUri = `${origin}/api/auth/google/callback`;
+    // If GOOGLE_CLIENT_SECRET is configured, use server-side Authorization Code flow;
+    // otherwise seamlessly fall back to Google OAuth 2.0 Implicit Token flow (redirect to /login).
     const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
     authUrl.searchParams.set('client_id', GOOGLE_CLIENT_ID);
-    authUrl.searchParams.set('redirect_uri', redirectUri);
-    authUrl.searchParams.set('response_type', 'code');
+    if (GOOGLE_CLIENT_SECRET) {
+      authUrl.searchParams.set('redirect_uri', `${origin}/api/auth/google/callback`);
+      authUrl.searchParams.set('response_type', 'code');
+    } else {
+      authUrl.searchParams.set('redirect_uri', `${origin}/login`);
+      authUrl.searchParams.set('response_type', 'token');
+    }
     authUrl.searchParams.set('scope', 'openid email profile');
     authUrl.searchParams.set('prompt', 'select_account');
 
