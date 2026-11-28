@@ -72,6 +72,7 @@ interface AppContextType {
   loginAdmin: (adminId: string, password?: string) => 'superadmin' | 'team' | false;
   loginClient: (email: string, password?: string) => boolean;
   registerClientAccount: (name: string, email: string, password: string, company?: string) => { success: boolean; error?: string };
+  loginWithGoogleProfile: (profile: { name: string; email: string; avatar?: string }) => void;
   authenticateUnifiedLogin: (identifier: string, password: string) => 'superadmin' | 'team' | 'client' | 'wrong_password' | 'not_found';
 
   // Common Auth & Roles
@@ -649,6 +650,54 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
     setUsers((prev) => [newUser, ...prev]);
     return { success: true };
+  };
+
+  const loginWithGoogleProfile = (profile: { name: string; email: string; avatar?: string }) => {
+    const cleanEmail = profile.email.trim().toLowerCase();
+    const existing = registeredClients.find((c) => c.email.toLowerCase() === cleanEmail);
+    if (existing) {
+      const updatedUser: User = {
+        ...existing.user,
+        name: profile.name || existing.user.name,
+        avatar: profile.avatar || existing.user.avatar,
+      };
+      setCurrentUser(updatedUser);
+      setIsAuthModalOpen(false);
+      return;
+    }
+
+    const googleUser: User = {
+      id: `client-${Date.now()}`,
+      name: profile.name || cleanEmail.split('@')[0],
+      email: profile.email.trim(),
+      role: 'client',
+      avatar: profile.avatar || '',
+      title: 'Project Client',
+      company: 'Google Verified Client',
+      bio: 'Studio client placing hardware, software & video editing projects.',
+      rating: 5.0,
+      reviewsCount: 0,
+      spent: 0,
+      location: 'India',
+      skills: [],
+      experienceLevel: 'Expert',
+      availability: 'Available Now',
+      completedProjects: 0,
+      activeProjects: 0,
+      verified: true,
+      joinedDate: 'Just now',
+    };
+
+    const updated = [{ email: cleanEmail, password: '', user: googleUser }, ...registeredClients];
+    setRegisteredClients(updated);
+    try {
+      localStorage.setItem('devsphere_client_accounts', JSON.stringify(updated));
+    } catch {
+      // ignore
+    }
+    setUsers((prev) => [googleUser, ...prev]);
+    setCurrentUser(googleUser);
+    setIsAuthModalOpen(false);
   };
 
   const authenticateUnifiedLogin = (
@@ -1232,6 +1281,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         loginAdmin,
         loginClient,
         registerClientAccount,
+        loginWithGoogleProfile,
         authenticateUnifiedLogin,
         switchRole,
         loginUser,

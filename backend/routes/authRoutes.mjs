@@ -1,6 +1,127 @@
+import { URL } from 'url';
 import { readDatabase, writeDatabase, sendJson, readJsonBody } from '../controllers/dbController.mjs';
 
+const GOOGLE_CLIENT_ID =
+  process.env.GOOGLE_CLIENT_ID ||
+  '62402966283-ohmg4v5rqaoe6majon8riqvmg1j0jdhl.apps.googleusercontent.com';
+const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET || '';
+
+function getRequestOrigin(req) {
+  const proto = (req.headers['x-forwarded-proto'] || 'http').toString().split(',')[0].trim();
+  const host = (req.headers['x-forwarded-host'] || req.headers.host || 'localhost:5000').toString().split(',')[0].trim();
+  return `${proto}://${host}`;
+}
+
 export async function handleAuthRoutes(req, res, pathname) {
+  // 0A. Google OAuth Initiate
+  if (pathname === '/api/auth/google' && req.method === 'GET') {
+    const origin = getRequestOrigin(req);
+    if (!GOOGLE_CLIENT_SECRET) {
+      res.writeHead(302, {
+        Location: `${origin}/login?google_error=${encodeURIComponent('GOOGLE_CLIENT_SECRET is not configured on the server yet.')}`,
+      });
+      res.end();
+      return;
+    }
+
+    const redirectUri = `${origin}/api/auth/google/callback`;
+    const authUrl = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+    authUrl.searchParams.set('client_id', GOOGLE_CLIENT_ID);
+    authUrl.searchParams.set('redirect_uri', redirectUri);
+    authUrl.searchParams.set('response_type', 'code');
+    authUrl.searchParams.set('scope', 'openid email profile');
+    authUrl.searchParams.set('prompt', 'select_account');
+
+    res.writeHead(302, { Location: authUrl.toString() });
+    res.end();
+    return;
+  }
+
+  // 0B. Google OAuth Callback
+  if (pathname === '/api/auth/google/callback' && req.method === 'GET') {
+    const origin = getRequestOrigin(req);
+    const fullUrl = new URL(req.url || '/', origin);
+    const code = fullUrl.searchParams.get('code');
+    const oauthError = fullUrl.searchParams.get('error');
+
+    if (oauthError || !code) {
+      res.writeHead(302, {
+        Location: `${origin}/login?google_error=${encodeURIComponent(oauthError || 'Google sign-in was cancelled.')}`,
+      });
+      res.end();
+      return;
+    }
+
+    try {
+      const redirectUri = `${origin}/api/auth/google/callback`;
+      const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          code,
+          client_id: GOOGLE_CLIENT_ID,
+          client_secret: GOOGLE_CLIENT_SECRET,
+          redirect_uri: redirectUri,
+          grant_type: 'authorization_code',
+        }),
+      });
+      const tokenData = await tokenRes.json();
+      if (!tokenRes.ok || !tokenData.access_token) {
+        throw new Error(tokenData.error_description || tokenData.error || 'Token exchange failed');
+      }
+
+      const userRes = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+        headers: { Authorization: `Bearer ${tokenData.access_token}` },
+      });
+      const googleUser = await userRes.json();
+      if (!userRes.ok || !googleUser.email) {
+        throw new Error('Failed to fetch Google user profile');
+      }
+
+      const db = readDatabase();
+      const emailLower = googleUser.email.trim().toLowerCase();
+      let existing = (db.clients || []).find((c) => (c.email || '').toLowerCase() === emailLower);
+      if (!existing) {
+        existing = {
+          id: `client-${Date.now()}`,
+          name: googleUser.name || emailLower.split('@')[0],
+          email: googleUser.email.trim(),
+          password: '',
+          role: 'client',
+          company: 'Google Verified Client',
+          avatar: googleUser.picture || '',
+          title: 'Project Client',
+          location: 'India',
+          rating: 5.0,
+          spent: 0,
+          completedProjects: 0,
+          verified: true,
+          joinedDate: 'Just now',
+        };
+        db.clients = [existing, ...(db.clients || [])];
+        writeDatabase(db);
+      }
+
+      const payload = Buffer.from(
+        JSON.stringify({
+          name: existing.name,
+          email: existing.email,
+          avatar: googleUser.picture || existing.avatar || '',
+        }),
+        'utf-8'
+      ).toString('base64url');
+
+      res.writeHead(302, { Location: `${origin}/login?google_auth=${payload}` });
+      res.end();
+      return;
+    } catch (err) {
+      res.writeHead(302, {
+        Location: `${origin}/login?google_error=${encodeURIComponent(err?.message || 'Google authentication failed')}`,
+      });
+      res.end();
+      return;
+    }
+  }
   if (pathname === '/api/auth/login' && req.method === 'POST') {
     const body = await readJsonBody(req);
     const identifier = (body.identifier || '').trim().toLowerCase();

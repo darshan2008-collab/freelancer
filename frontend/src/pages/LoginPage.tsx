@@ -27,6 +27,7 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
     signupUser,
     users,
     registerClientAccount,
+    loginWithGoogleProfile,
     authenticateUnifiedLogin,
   } = useApp();
 
@@ -67,6 +68,42 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
     setSuccessMsg('');
     setResetSent(false);
   }, [initialMode]);
+
+  // Handle Google OAuth Callback (?google_auth=... or ?google_error=...)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const googleAuth = params.get('google_auth');
+    const googleErr = params.get('google_error');
+
+    if (googleErr) {
+      setError(googleErr);
+      window.history.replaceState({}, '', '/login');
+      return;
+    }
+
+    if (googleAuth) {
+      try {
+        const base64 = googleAuth.replace(/-/g, '+').replace(/_/g, '/');
+        const json = decodeURIComponent(
+          atob(base64)
+            .split('')
+            .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+            .join('')
+        );
+        const profile = JSON.parse(json);
+        if (profile?.email) {
+          loginWithGoogleProfile(profile);
+          setSuccessMsg(`Signed in with Google as ${profile.name || profile.email}!`);
+          window.history.replaceState({}, '', '/login');
+          setTimeout(() => navigate('/dashboard/client'), 400);
+        }
+      } catch {
+        setError('Unable to complete Google sign-in. Please try again.');
+        window.history.replaceState({}, '', '/login');
+      }
+    }
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -306,10 +343,12 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
             )
           ) : (
             <>
-              {/* Continue with Google */}
+              {/* Continue with Google (Real OAuth 2.0) */}
               <button
                 type="button"
-                onClick={() => setIsGoogleModalOpen(true)}
+                onClick={() => {
+                  window.location.href = '/api/auth/google';
+                }}
                 className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F6F5FF] border border-[#E9EAF2] hover:border-[#5665F5]/50 shadow-xs transition-all flex items-center justify-center gap-2.5 text-xs font-bold text-[#172033] cursor-pointer"
               >
                 <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
