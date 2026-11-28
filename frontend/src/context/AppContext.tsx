@@ -260,7 +260,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [siteContent, setSiteContent] = useState<SiteContent>(() => {
     try {
       const saved = localStorage.getItem('devsphere_site_content');
-      if (saved) return { ...DEFAULT_SITE_CONTENT, ...JSON.parse(saved) };
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.studioName === 'DevSphere') {
+          parsed.studioName = 'NEXTERA';
+          parsed.studioTagline = 'Technologies';
+        }
+        return { ...DEFAULT_SITE_CONTENT, ...parsed };
+      }
     } catch {
       // ignore
     }

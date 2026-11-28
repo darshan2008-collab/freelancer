@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'DevSphere | Next-Generation Software Freelancing Marketplace',
+  title: 'NEXTERA Technologies | Hardware, Software & Video Editing Studio',
   description: 'Where Great Ideas Meet Exceptional Developers. Connect with verified elite software developers, AI engineers, and DevOps architects.',
 };
 
