@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '@/context/AppContext';
 import {
   Mail,
   Lock,
   User,
   ArrowRight,
+  ArrowLeft,
   CheckCircle2,
   Sparkles,
   Eye,
@@ -228,10 +229,21 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#F6F5FF] via-white to-[#DFF7FF]/40 py-6 px-4 sm:px-6 flex items-center justify-center relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-[#F6F5FF] via-white to-[#DFF7FF]/40 py-6 px-4 sm:px-6 flex flex-col items-center justify-center relative overflow-hidden">
       {/* Subtle Ambient Background Orbs */}
       <div className="absolute -top-24 -left-24 w-80 h-80 bg-[#5665F5]/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-[#A78BFA]/15 rounded-full blur-3xl pointer-events-none" />
+
+      {/* Back to Site Button */}
+      <div className="w-full max-w-[820px] mb-3.5 relative z-10 flex items-center justify-start">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/95 hover:bg-[#F6F5FF] text-[#172033] hover:text-[#5665F5] text-xs font-bold border border-[#E9EAF2] hover:border-[#5665F5]/40 shadow-xs transition-all group"
+        >
+          <ArrowLeft className="w-4 h-4 text-[#5665F5] group-hover:-translate-x-0.5 transition-transform" />
+          <span>Back to Site</span>
+        </Link>
+      </div>
 
       {/* Compact Single Unified Login Card */}
       <div className="w-full max-w-[820px] bg-white rounded-3xl shadow-2xl shadow-[#5665F5]/10 border border-[#E9EAF2] overflow-hidden grid grid-cols-1 md:grid-cols-12 relative z-10">

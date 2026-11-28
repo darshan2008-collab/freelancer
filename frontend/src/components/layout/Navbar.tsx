@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import {
   Code2,
@@ -22,6 +22,7 @@ import {
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const {
     currentUser,
     siteContent,
@@ -32,6 +33,8 @@ export default function Navbar() {
     openAuthModal,
     logoutUser
   } = useApp();
+
+  const isLoggedIn = Boolean(currentUser?.id) && currentUser.id !== 'guest-client';
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -192,113 +195,118 @@ export default function Navbar() {
               </Link>
             )}
 
-            {/* User Profile Pill & Dropdown */}
-            <div className="relative shrink-0">
-              <button
-                type="button"
-                onClick={() => {
-                  setUserDropdownOpen(!userDropdownOpen);
-                  setNotificationsOpen(false);
-                }}
-                className="flex items-center gap-2 p-1 pl-1.5 pr-2 rounded-xl hover:bg-[#F6F5FF] border border-[#E9EAF2] transition-all cursor-pointer"
-              >
-                <div className="relative w-7 h-7 rounded-lg overflow-hidden bg-gradient-to-br from-[#5665F5] to-[#8B5CF6] shrink-0 ring-1 ring-[#5665F5]/30 flex items-center justify-center text-white text-[11px] font-bold">
-                  {currentUser.avatar ? (
-                    <Image
-                      src={currentUser.avatar}
-                      alt={currentUser.name}
-                      width={28}
-                      height={28}
-                      className="w-full h-full object-cover"
-                      unoptimized
-                    />
-                  ) : (
-                    <span>{(currentUser.name || 'G').charAt(0).toUpperCase()}</span>
-                  )}
-                </div>
-                <div className="hidden sm:flex flex-col text-left leading-none">
-                  <span className="text-xs font-bold text-[#172033] truncate max-w-[100px]">
-                    {currentUser.name}
-                  </span>
-                  <span className="text-[9px] font-bold text-[#5665F5] uppercase tracking-wider mt-0.5">
-                    {currentUser.role}
-                  </span>
-                </div>
-                <ChevronDown className="w-3.5 h-3.5 text-[#737B91]" />
-              </button>
-
-              {/* User Dropdown */}
-              {userDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-[#E9EAF2] p-2 z-50 animate-fade-in">
-                  <div className="p-3 bg-[#F6F5FF] rounded-xl mb-2">
-                    <div className="font-bold text-xs text-[#172033]">{currentUser.name}</div>
-                    <div className="text-[11px] text-[#737B91] truncate">{currentUser.email}</div>
-                    <span className="inline-block mt-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#5665F5] text-white uppercase tracking-wider">
-                      {currentUser.role} Account
+            {/* User Profile Pill & Dropdown (Only when actually signed in — never show Guest Client) */}
+            {isLoggedIn ? (
+              <div className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUserDropdownOpen(!userDropdownOpen);
+                    setNotificationsOpen(false);
+                  }}
+                  className="flex items-center gap-2 p-1 pl-1.5 pr-2 rounded-xl hover:bg-[#F6F5FF] border border-[#E9EAF2] transition-all cursor-pointer"
+                >
+                  <div className="relative w-7 h-7 rounded-lg overflow-hidden bg-gradient-to-br from-[#5665F5] to-[#8B5CF6] shrink-0 ring-1 ring-[#5665F5]/30 flex items-center justify-center text-white text-[11px] font-bold">
+                    {currentUser.avatar ? (
+                      <Image
+                        src={currentUser.avatar}
+                        alt={currentUser.name}
+                        width={28}
+                        height={28}
+                        className="w-full h-full object-cover"
+                        unoptimized
+                      />
+                    ) : (
+                      <span>{(currentUser.name || 'U').charAt(0).toUpperCase()}</span>
+                    )}
+                  </div>
+                  <div className="hidden sm:flex flex-col text-left leading-none">
+                    <span className="text-xs font-bold text-[#172033] truncate max-w-[100px]">
+                      {currentUser.name}
+                    </span>
+                    <span className="text-[9px] font-bold text-[#5665F5] uppercase tracking-wider mt-0.5">
+                      {currentUser.role}
                     </span>
                   </div>
+                  <ChevronDown className="w-3.5 h-3.5 text-[#737B91]" />
+                </button>
 
-                  <div className="space-y-1">
-                    <Link
-                      href={getDashboardHref()}
-                      onClick={() => setUserDropdownOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#172033] hover:bg-[#F6F5FF] hover:text-[#5665F5] rounded-xl transition-colors"
-                    >
-                      <LayoutDashboard className="w-4 h-4 text-[#5665F5]" />
-                      <span>{currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1)} Dashboard</span>
-                    </Link>
+                {/* User Dropdown */}
+                {userDropdownOpen && (
+                  <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-[#E9EAF2] p-2 z-50 animate-fade-in">
+                    <div className="p-3 bg-[#F6F5FF] rounded-xl mb-2">
+                      <div className="font-bold text-xs text-[#172033]">{currentUser.name}</div>
+                      <div className="text-[11px] text-[#737B91] truncate">{currentUser.email}</div>
+                      <span className="inline-block mt-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#5665F5] text-white uppercase tracking-wider">
+                        {currentUser.role} Account
+                      </span>
+                    </div>
 
-                    <Link
-                      href="/dashboard/messages"
-                      onClick={() => setUserDropdownOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#172033] hover:bg-[#F6F5FF] hover:text-[#5665F5] rounded-xl transition-colors"
-                    >
-                      <MessageSquare className="w-4 h-4 text-[#A78BFA]" />
-                      <span>Messages & Chat</span>
-                    </Link>
+                    <div className="space-y-1">
+                      <Link
+                        href={getDashboardHref()}
+                        onClick={() => setUserDropdownOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#172033] hover:bg-[#F6F5FF] hover:text-[#5665F5] rounded-xl transition-colors"
+                      >
+                        <LayoutDashboard className="w-4 h-4 text-[#5665F5]" />
+                        <span>{currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1)} Dashboard</span>
+                      </Link>
+
+                      <Link
+                        href="/dashboard/messages"
+                        onClick={() => setUserDropdownOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#172033] hover:bg-[#F6F5FF] hover:text-[#5665F5] rounded-xl transition-colors"
+                      >
+                        <MessageSquare className="w-4 h-4 text-[#A78BFA]" />
+                        <span>Messages & Chat</span>
+                      </Link>
+                    </div>
+
+                    <div className="pt-2 mt-2 border-t border-[#E9EAF2] flex flex-col gap-1">
+                      <Link
+                        href="/login"
+                        onClick={() => setUserDropdownOpen(false)}
+                        className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-[#5665F5] hover:bg-[#F6F5FF] rounded-xl w-full text-left transition-colors"
+                      >
+                        <Sparkles className="w-4 h-4" />
+                        <span>Switch Account</span>
+                      </Link>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUserDropdownOpen(false);
+                          logoutUser();
+                          router.push('/login');
+                        }}
+                        className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl w-full text-left transition-colors cursor-pointer"
+                      >
+                        <LogOut className="w-4 h-4" />
+                        <span>Sign Out</span>
+                      </button>
+                    </div>
                   </div>
+                )}
+              </div>
+            ) : (
+              <>
+                {/* Full Page Sign In & Get Started Buttons */}
+                <Link
+                  href="/login"
+                  className="hidden sm:inline-flex items-center px-3.5 py-2 rounded-xl border border-[#E9EAF2] bg-white/80 hover:border-[#5665F5]/50 hover:bg-[#F6F5FF] text-[#172033] hover:text-[#5665F5] text-xs font-bold transition-all shadow-2xs shrink-0"
+                >
+                  Sign In
+                </Link>
 
-                  <div className="pt-2 mt-2 border-t border-[#E9EAF2] flex flex-col gap-1">
-                    <Link
-                      href="/login"
-                      onClick={() => setUserDropdownOpen(false)}
-                      className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-[#5665F5] hover:bg-[#F6F5FF] rounded-xl w-full text-left transition-colors"
-                    >
-                      <Sparkles className="w-4 h-4" />
-                      <span>Sign In / Switch Account</span>
-                    </Link>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setUserDropdownOpen(false);
-                        logoutUser();
-                      }}
-                      className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl w-full text-left transition-colors cursor-pointer"
-                    >
-                      <LogOut className="w-4 h-4" />
-                      <span>Sign Out</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Full Page Sign In & Get Started Buttons */}
-            <Link
-              href="/login"
-              className="hidden sm:inline-flex items-center px-3.5 py-2 rounded-xl border border-[#E9EAF2] bg-white/80 hover:border-[#5665F5]/50 hover:bg-[#F6F5FF] text-[#172033] hover:text-[#5665F5] text-xs font-bold transition-all shadow-2xs shrink-0"
-            >
-              Sign In
-            </Link>
-
-            <Link
-              href="/signup"
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#5665F5] via-[#6D5DF5] to-[#8B5CF6] hover:opacity-95 text-white text-xs font-bold shadow-md shadow-[#5665F5]/30 hover:shadow-lg hover:-translate-y-0.5 transition-all shrink-0"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Get Started</span>
-            </Link>
+                <Link
+                  href="/signup"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#5665F5] via-[#6D5DF5] to-[#8B5CF6] hover:opacity-95 text-white text-xs font-bold shadow-md shadow-[#5665F5]/30 hover:shadow-lg hover:-translate-y-0.5 transition-all shrink-0"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Get Started</span>
+                </Link>
+              </>
+            )}
 
             {/* Hamburger button for screens under xl */}
             <button
@@ -327,28 +335,47 @@ export default function Navbar() {
             </Link>
           ))}
           <div className="pt-3 border-t border-[#E9EAF2] space-y-2">
-            <Link
-              href={getDashboardHref()}
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#F6F5FF] text-[#5665F5] text-xs font-bold border border-[#5665F5]/20"
-            >
-              <LayoutDashboard className="w-4 h-4" />
-              <span>Go to {currentUser.role.toUpperCase()} Dashboard</span>
-            </Link>
-            <Link
-              href="/login"
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-[#E9EAF2] bg-white text-[#172033] text-xs font-bold"
-            >
-              <span>Sign In</span>
-            </Link>
-            <Link
-              href="/signup"
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#5665F5] text-white text-xs font-bold shadow-md"
-            >
-              <span>Create Account / Get Started</span>
-            </Link>
+            {isLoggedIn ? (
+              <>
+                <Link
+                  href={getDashboardHref()}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#F6F5FF] text-[#5665F5] text-xs font-bold border border-[#5665F5]/20"
+                >
+                  <LayoutDashboard className="w-4 h-4" />
+                  <span>Go to {currentUser.role.toUpperCase()} Dashboard</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    logoutUser();
+                    router.push('/login');
+                  }}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold border border-rose-200 cursor-pointer"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Sign Out</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-[#E9EAF2] bg-white text-[#172033] text-xs font-bold"
+                >
+                  <span>Sign In</span>
+                </Link>
+                <Link
+                  href="/signup"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-[#5665F5] text-white text-xs font-bold shadow-md"
+                >
+                  <span>Create Account / Get Started</span>
+                </Link>
+              </>
+            )}
           </div>
         </div>
       )}
