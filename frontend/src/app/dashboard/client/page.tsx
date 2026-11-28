@@ -83,15 +83,19 @@ export default function ClientDashboard() {
         {/* Welcome Header */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E9EAF2] shadow-sm mb-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
-            <div className="relative w-16 h-16 rounded-2xl overflow-hidden ring-2 ring-[#5665F5]/30 flex-shrink-0">
-              <Image
-                src={currentUser.avatar}
-                alt={currentUser.name}
-                width={64}
-                height={64}
-                className="w-full h-full object-cover"
-                unoptimized
-              />
+            <div className="relative w-16 h-16 rounded-2xl overflow-hidden ring-2 ring-[#5665F5]/30 bg-gradient-to-br from-[#5665F5] to-[#8B5CF6] flex items-center justify-center text-white font-extrabold text-xl flex-shrink-0">
+              {currentUser.avatar ? (
+                <Image
+                  src={currentUser.avatar}
+                  alt={currentUser.name}
+                  width={64}
+                  height={64}
+                  className="w-full h-full object-cover"
+                  unoptimized
+                />
+              ) : (
+                <span>{(currentUser.name || 'C').charAt(0).toUpperCase()}</span>
+              )}
               <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-500 border-2 border-white rounded-full" />
             </div>
             <div>
@@ -104,13 +108,13 @@ export default function ClientDashboard() {
                   Verified Client
                 </span>
               </div>
-              <p className="text-xs sm:text-sm text-[#737B91] font-medium">{currentUser.title} • {currentUser.company || 'FinEdge Technologies'}</p>
-              <div className="flex items-center gap-3 mt-1 text-xs text-[#737B91]">
+              <p className="text-xs sm:text-sm text-[#737B91] font-medium">{currentUser.title} • {currentUser.company || 'Client Account'}</p>
+              <div className="flex flex-wrap items-center gap-3 mt-1 text-xs text-[#737B91]">
                 <span className="flex items-center text-amber-500 font-bold">
                   <Star className="w-3.5 h-3.5 fill-amber-500 mr-1" />
                   {currentUser.rating} Client Rating
                 </span>
-                <span>• ₹{(currentUser.spent || 145000).toLocaleString('en-IN')} Spent</span>
+                <span>• ₹{(currentUser.spent ?? 0).toLocaleString('en-IN')} Spent</span>
                 <span className="text-emerald-600 font-semibold">• Scope-Based ₹ INR Billing</span>
               </div>
             </div>
@@ -187,7 +191,7 @@ export default function ClientDashboard() {
                   <div className="bg-white p-5 rounded-2xl border border-[#E9EAF2] shadow-sm">
                     <span className="text-[11px] font-semibold text-[#737B91] block">Total Spent</span>
                     <span className="text-2xl font-black text-[#172033]">
-                      ₹{(currentUser.spent || 145000).toLocaleString('en-IN')}
+                      ₹{(currentUser.spent ?? 0).toLocaleString('en-IN')}
                     </span>
                     <span className="text-[10px] text-emerald-600 font-bold block mt-1">All payments in ₹ INR</span>
                   </div>
@@ -195,7 +199,7 @@ export default function ClientDashboard() {
                   <div className="bg-white p-5 rounded-2xl border border-[#E9EAF2] shadow-sm">
                     <span className="text-[11px] font-semibold text-[#737B91] block">Active Sprints</span>
                     <span className="text-2xl font-black text-[#5665F5]">
-                      {inProgressProjects.length || 1}
+                      {inProgressProjects.length}
                     </span>
                     <span className="text-[10px] text-[#737B91] block mt-1">In-house studio execution</span>
                   </div>
@@ -211,9 +215,9 @@ export default function ClientDashboard() {
                   <div className="bg-white p-5 rounded-2xl border border-[#E9EAF2] shadow-sm">
                     <span className="text-[11px] font-semibold text-[#737B91] block">Completed Jobs</span>
                     <span className="text-2xl font-black text-emerald-600">
-                      {currentUser.completedProjects || 24}
+                      {clientProjects.filter((p) => p.status === 'Completed').length}
                     </span>
-                    <span className="text-[10px] text-emerald-600 font-bold block mt-1">4.95 avg rating</span>
+                    <span className="text-[10px] text-emerald-600 font-bold block mt-1">Verified studio delivery</span>
                   </div>
                 </div>
 

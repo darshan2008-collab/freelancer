@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/context/AppContext';
 import {
@@ -11,9 +12,13 @@ import {
   Layers,
   Sparkles,
   ArrowRight,
+  ArrowLeft,
   Upload,
   CheckCircle2,
-  FileText
+  FileText,
+  Lock,
+  ShieldCheck,
+  UserPlus
 } from 'lucide-react';
 
 export default function PostProjectPage() {
@@ -33,6 +38,71 @@ export default function PostProjectPage() {
   const [newFile, setNewFile] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+
+  const isUserLoggedIn =
+    Boolean(currentUser?.id) &&
+    currentUser.id !== 'guest-client' &&
+    currentUser.role === 'client' &&
+    !currentUser.isSuperAdmin &&
+    !currentUser.teamMemberId;
+
+  if (!isUserLoggedIn) {
+    const isAdminSession =
+      currentUser?.role === 'admin' ||
+      Boolean(currentUser?.isSuperAdmin) ||
+      Boolean(currentUser?.teamMemberId);
+
+    return (
+      <div className="bg-[#F6F5FF]/50 min-h-screen py-8 sm:py-16 px-4 flex flex-col items-center justify-center">
+        <div className="max-w-md w-full space-y-4">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-[#F6F5FF] text-[#172033] hover:text-[#5665F5] text-xs font-bold border border-[#E9EAF2] hover:border-[#5665F5]/40 shadow-xs transition-all group"
+          >
+            <ArrowLeft className="w-4 h-4 text-[#5665F5] group-hover:-translate-x-0.5 transition-transform" />
+            <span>Back to Website</span>
+          </Link>
+
+          <div className="bg-white rounded-3xl p-7 sm:p-8 border border-[#E9EAF2] shadow-xl text-center space-y-5">
+            <div className="w-16 h-16 rounded-2xl bg-[#F6F5FF] text-[#5665F5] flex items-center justify-center mx-auto border border-[#5665F5]/20">
+              <Lock className="w-8 h-8" />
+            </div>
+
+            <div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#5665F5] bg-[#F6F5FF] px-3 py-1 rounded-full border border-[#5665F5]/20">
+                User Login Required
+              </span>
+              <h1 className="text-xl font-extrabold text-[#172033] mt-3">
+                Place Project Order is Locked
+              </h1>
+              <p className="text-xs text-[#737B91] mt-1.5 leading-relaxed">
+                {isAdminSession
+                  ? 'You are currently signed in with an Admin account. Please sign in with a Client / User account to unlock and place a project order.'
+                  : 'Please sign in with your User account (or create a free Client account) to unlock and submit your project idea.'}
+              </p>
+            </div>
+
+            <div className="space-y-2.5">
+              <Link
+                href="/login"
+                className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#5665F5] to-[#7C66F5] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-lg shadow-[#5665F5]/25 hover:opacity-95 transition-all"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                <span>Sign In as User</span>
+              </Link>
+              <Link
+                href="/signup"
+                className="w-full py-2.5 rounded-2xl bg-[#F6F5FF] hover:bg-[#EDE9FE] text-[#5665F5] border border-[#5665F5]/20 text-xs font-bold flex items-center justify-center gap-2 transition-all"
+              >
+                <UserPlus className="w-4 h-4" />
+                <span>Create Free User Account</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const handleAddAttachment = () => {
     if (newFile.trim()) {
@@ -76,8 +146,19 @@ export default function PostProjectPage() {
   };
 
   return (
-    <div className="bg-[#F6F5FF]/50 min-h-screen py-10">
+    <div className="bg-[#F6F5FF]/50 min-h-screen py-6 sm:py-10">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Back to Website Button (Mobile & Desktop) */}
+        <div className="mb-5 flex items-center justify-between">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-[#F6F5FF] text-[#172033] hover:text-[#5665F5] text-xs font-bold border border-[#E9EAF2] hover:border-[#5665F5]/40 shadow-xs transition-all group"
+          >
+            <ArrowLeft className="w-4 h-4 text-[#5665F5] group-hover:-translate-x-0.5 transition-transform" />
+            <span>Back to Website</span>
+          </Link>
+        </div>
+
         {/* Header */}
         <div className="mb-8 text-center sm:text-left">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#5665F5]/10 text-[#5665F5] text-xs font-bold uppercase tracking-wider mb-2">
@@ -121,39 +202,22 @@ export default function PostProjectPage() {
                 />
               </div>
 
-              {/* Category & Experience Level */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-[#172033] mb-1.5 uppercase tracking-wider">
-                    Software Category *
-                  </label>
-                  <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="w-full px-4 py-3 rounded-2xl bg-[#F6F5FF]/60 border border-[#E9EAF2] text-xs sm:text-sm text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#5665F5]"
-                  >
-                    {categories.map((c) => (
-                      <option key={c.id} value={c.name}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#172033] mb-1.5 uppercase tracking-wider">
-                    Experience Level *
-                  </label>
-                  <select
-                    value={experienceLevel}
-                    onChange={(e) => setExperienceLevel(e.target.value as any)}
-                    className="w-full px-4 py-3 rounded-2xl bg-[#F6F5FF]/60 border border-[#E9EAF2] text-xs sm:text-sm text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#5665F5]"
-                  >
-                    <option value="Entry">Entry Level (Junior Developer)</option>
-                    <option value="Intermediate">Intermediate (Mid-Level Engineer)</option>
-                    <option value="Expert">Expert (Senior Architect / Lead)</option>
-                  </select>
-                </div>
+              {/* Category */}
+              <div>
+                <label className="block text-xs font-bold text-[#172033] mb-1.5 uppercase tracking-wider">
+                  Software Category *
+                </label>
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full px-4 py-3 rounded-2xl bg-[#F6F5FF]/60 border border-[#E9EAF2] text-xs sm:text-sm text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#5665F5]"
+                >
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.name}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               {/* Description */}

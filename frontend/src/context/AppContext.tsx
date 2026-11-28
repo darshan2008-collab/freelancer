@@ -114,6 +114,28 @@ interface AppContextType {
   unreadNotificationsCount: number;
 }
 
+const DEFAULT_GUEST_USER: User = {
+  id: 'guest-client',
+  name: 'Guest Client',
+  email: 'guest@devsphere.studio',
+  role: 'client',
+  avatar: '',
+  title: 'Client',
+  company: '',
+  bio: '',
+  rating: 5.0,
+  reviewsCount: 0,
+  spent: 0,
+  location: '',
+  skills: [],
+  experienceLevel: 'Expert',
+  availability: 'Available Now',
+  completedProjects: 0,
+  activeProjects: 0,
+  verified: false,
+  joinedDate: 'Just now',
+};
+
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
@@ -121,11 +143,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [currentUser, setCurrentUserState] = useState<User>(() => {
     try {
       const saved = localStorage.getItem('devsphere_current_user');
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.id) {
+          if (typeof parsed.avatar === 'string' && parsed.avatar.includes('unsplash.com')) {
+            parsed.avatar = '';
+          }
+          return parsed;
+        }
+      }
     } catch {
       // ignore
     }
-    return INITIAL_USERS[1]; // Default Client
+    return DEFAULT_GUEST_USER;
   });
 
   const setCurrentUser = (user: User) => {
@@ -223,8 +253,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   };
   const [notifications, setNotifications] = useState<Notification[]>(INITIAL_NOTIFICATIONS);
-  const [savedFreelancers, setSavedFreelancers] = useState<string[]>(['user-freelancer-1', 'user-freelancer-4']);
-  const [savedProjects, setSavedProjects] = useState<string[]>(['proj-1', 'proj-3']);
+  const [savedFreelancers, setSavedFreelancers] = useState<string[]>([]);
+  const [savedProjects, setSavedProjects] = useState<string[]>([]);
 
   // CMS Site Content state (Persistent)
   const [siteContent, setSiteContent] = useState<SiteContent>(() => {
@@ -497,7 +527,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         name: SUPER_ADMIN_CREDENTIALS.name,
         email: SUPER_ADMIN_CREDENTIALS.email,
         role: 'admin',
-        avatar: INITIAL_ADMIN_ACCOUNTS[0]?.avatar || 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80',
+        avatar: INITIAL_ADMIN_ACCOUNTS[0]?.avatar || '',
         title: SUPER_ADMIN_CREDENTIALS.roleTitle,
         bio: 'Single Master Super Admin overseeing service cards, team roster, client orders, tasks, and website CMS.',
         rating: 5.0,
@@ -531,7 +561,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         name: memberMatch.name,
         email: memberMatch.email || `${memberMatch.username}@devsphere.studio`,
         role: 'admin',
-        avatar: memberMatch.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&auto=format&fit=crop&q=80',
+        avatar: memberMatch.avatar || '',
         title: memberMatch.role,
         bio: memberMatch.bio || memberMatch.role,
         rating: 5.0,
@@ -586,7 +616,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       name: name.trim(),
       email: email.trim(),
       role: 'client',
-      avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&auto=format&fit=crop&q=80',
+      avatar: '',
       title: 'Project Client',
       company: company?.trim() || 'Independent Client',
       bio: 'Studio client placing hardware, software & video editing projects.',
@@ -666,7 +696,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const loginClient = (email: string, password?: string): boolean => {
     const clientUser = users.find(u => u.role === 'client' && u.email.toLowerCase() === email.toLowerCase()) ||
       users.find(u => u.role === 'client') ||
-      INITIAL_USERS[1];
+      DEFAULT_GUEST_USER;
 
     setCurrentUser(clientUser);
     setIsAuthModalOpen(false);
@@ -704,7 +734,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       name: userData.name || 'New Member',
       email: userData.email || `user${Date.now()}@example.com`,
       role: userData.role || 'freelancer',
-      avatar: userData.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&auto=format&fit=crop&q=80',
+      avatar: userData.avatar || '',
       title: userData.title || (userData.role === 'freelancer' ? 'Software Engineer' : 'Founder / Project Owner'),
       company: userData.company || (userData.role === 'client' ? 'Innovation Labs' : undefined),
       bio: userData.bio || 'Excited to be part of the DevSphere technology network.',
@@ -742,7 +772,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logoutUser = () => {
-    const defaultUser = users.find(u => u.role === 'client') || users[0];
+    const defaultUser = users.find(u => u.role === 'client') || users[0] || DEFAULT_GUEST_USER;
     setCurrentUser(defaultUser);
   };
 

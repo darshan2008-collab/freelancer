@@ -16,7 +16,10 @@
     "noUnusedParameters": false,
     "noFallthroughCasesInSwitch": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "next/link": ["./src/compat/Link.tsx"],
+      "next/image": ["./src/compat/Image.tsx"],
+      "next/navigation": ["./src/compat/navigation.ts"]
     }
   },
   "include": ["src"]

@@ -71,6 +71,7 @@ export interface TeamMember {
   name: string;
   role: string;
   avatar: string;
+  avatarScale?: number;
   githubUrl: string;
   linkedinUrl: string;
   portfolioUrl?: string;

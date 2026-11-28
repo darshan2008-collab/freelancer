@@ -17,6 +17,43 @@ export default function HeroSection() {
   const [searchTerm, setSearchTerm] = useState('');
   const videoRef = useRef<HTMLVideoElement>(null);
 
+  const primaryHighlight = siteContent?.heroHighlight || 'Video Editing Studio.';
+  const rotatingHighlights = [
+    primaryHighlight,
+    'Full Stack Web Apps.',
+    'Custom IoT Hardware.',
+    'Cybersecurity Audits.',
+  ];
+
+  const [phraseIndex, setPhraseIndex] = useState(0);
+  const [typedText, setTypedText] = useState('');
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    const currentPhrase = rotatingHighlights[phraseIndex % rotatingHighlights.length];
+    let timeout: ReturnType<typeof setTimeout>;
+
+    if (!isDeleting && typedText === currentPhrase) {
+      timeout = setTimeout(() => setIsDeleting(true), 2000);
+    } else if (isDeleting && typedText === '') {
+      timeout = setTimeout(() => {
+        setIsDeleting(false);
+        setPhraseIndex((prev) => (prev + 1) % rotatingHighlights.length);
+      }, 300);
+    } else {
+      const speed = isDeleting ? 35 : 65;
+      timeout = setTimeout(() => {
+        setTypedText((prev) =>
+          isDeleting
+            ? currentPhrase.slice(0, prev.length - 1)
+            : currentPhrase.slice(0, prev.length + 1)
+        );
+      }, speed);
+    }
+
+    return () => clearTimeout(timeout);
+  }, [typedText, isDeleting, phraseIndex, primaryHighlight]);
+
   useEffect(() => {
     if (videoRef.current) {
       videoRef.current.muted = true;
@@ -40,7 +77,7 @@ export default function HeroSection() {
   const trendingTags = ['Hardware Solutions', 'Software Solutions', 'Full Stack', 'Cybersecurity', 'Mobile App', 'Video Editing'];
 
   return (
-    <section className="relative pt-12 pb-20 md:pt-20 md:pb-28 overflow-hidden bg-white">
+    <section className="relative pt-8 pb-14 sm:pt-12 sm:pb-20 md:pt-20 md:pb-28 overflow-hidden bg-white">
       {/* Background Video Layer with Bright, Crisp Visibility & Clean Overlay */}
       <div className="absolute inset-0 w-full h-full overflow-hidden z-0 pointer-events-none">
         <video
@@ -51,40 +88,46 @@ export default function HeroSection() {
           playsInline
           poster="/videos/frame0.jpg"
           preload="auto"
-          className="w-full h-full object-cover object-center opacity-85 sm:opacity-90 brightness-[1.18] contrast-[1.06] transform-gpu transition-opacity duration-700"
+          className="w-full h-full object-cover object-center opacity-90 sm:opacity-95 brightness-[0.92] contrast-[1.12] transform-gpu transition-opacity duration-700"
         >
           <source src="/videos/hero-bg.mp4" type="video/mp4" />
         </video>
-        {/* Light airy translucent overlay for bright background & crisp text readability */}
-        <div className="absolute inset-0 bg-white/30 pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-b from-white/25 via-transparent to-white/75 pointer-events-none" />
+        {/* Subtle dark-tinted overlay so the background video is richer & slightly darker */}
+        <div className="absolute inset-0 bg-slate-900/12 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-b from-white/20 via-transparent to-white/70 pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-tr from-[#5665F5]/5 via-transparent to-[#A78BFA]/5 pointer-events-none" />
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center max-w-4xl mx-auto">
           {/* Eyebrow Pill */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-[#E9EAF2] shadow-sm mb-6 animate-pulse-subtle">
+          <div className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-[#E9EAF2] shadow-sm mb-5 sm:mb-6 animate-pulse-subtle max-w-full">
             <span className="flex h-2 w-2 rounded-full bg-[#5665F5]"></span>
-            <span className="text-xs font-bold text-[#172033] tracking-wide flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#5665F5]" />
-              {siteContent?.bannerAnnouncement || 'Hardware, Software & Video Editing Studio'}
+            <span className="text-[11px] sm:text-xs font-bold text-[#172033] tracking-wide flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-[#5665F5] shrink-0" />
+              <span>{siteContent?.bannerAnnouncement || 'Hardware, Software & Video Editing Studio'}</span>
             </span>
-            <span className="text-[10px] bg-[#F6F5FF] text-[#5665F5] font-semibold px-2 py-0.5 rounded-full border border-[#5665F5]/20">
+            <span className="text-[9px] sm:text-[10px] bg-[#F6F5FF] text-[#5665F5] font-semibold px-2 py-0.5 rounded-full border border-[#5665F5]/20">
               In-House Core Team
             </span>
           </div>
 
-          {/* Main Headline */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-[#0f172a] tracking-tight leading-[1.1] mb-6 drop-shadow-sm">
+          {/* Main Headline with Smooth Typing Animation */}
+          <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-[#0f172a] tracking-tight leading-[1.12] mb-4 sm:mb-6 drop-shadow-sm">
             {siteContent?.heroHeadline || 'Hardware, Software &'}{' '}
-            <span className="bg-gradient-to-r from-[#5665F5] via-[#7C66F5] to-[#A78BFA] bg-clip-text text-transparent">
-              {siteContent?.heroHighlight || 'Video Editing Studio.'}
+            <span className="block sm:inline-block min-h-[1.15em]">
+              <span className="bg-gradient-to-r from-[#5665F5] via-[#7C66F5] to-[#A78BFA] bg-clip-text text-transparent">
+                {typedText}
+              </span>
+              <span
+                aria-hidden="true"
+                className="inline-block w-[3px] sm:w-[4px] h-[0.82em] bg-[#5665F5] ml-1 align-middle rounded-full animate-pulse"
+              />
             </span>
           </h1>
 
           {/* Supporting Text */}
-          <p className="text-base sm:text-lg md:text-xl text-[#334155] font-medium leading-relaxed max-w-2xl mx-auto mb-10 drop-shadow-sm">
+          <p className="text-sm sm:text-lg md:text-xl text-[#334155] font-medium leading-relaxed max-w-2xl mx-auto mb-7 sm:mb-10 drop-shadow-sm px-1">
             {siteContent?.heroSubtext || 'Share your project idea with our dedicated in-house team. We engineer custom hardware solutions, scalable software applications, and 4K video edits — quoted transparently in ₹ INR.'}
           </p>
 

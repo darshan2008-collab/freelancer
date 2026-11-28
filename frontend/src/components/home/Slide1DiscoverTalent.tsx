@@ -26,6 +26,16 @@ export default function Slide1DiscoverTalent() {
   const [viewMode, setViewMode] = useState<'coverflow' | 'flow' | 'grid'>('coverflow');
   const [activeIndex, setActiveIndex] = useState(0);
   const [isAutoPlay, setIsAutoPlay] = useState(true);
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 640);
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const totalMembers = teamMembers.length || 7;
 
@@ -48,21 +58,59 @@ export default function Slide1DiscoverTalent() {
 
   const selectedMember = teamMembers[activeIndex] || teamMembers[0];
 
+  const getRoleDetails = (role: string) => {
+    const r = role.toLowerCase();
+    if (r.includes('security')) {
+      return {
+        summary: 'Conducts deep vulnerability assessments, OWASP Top 10 audits, API/auth hardening, and continuous threat monitoring before production launch.',
+        highlights: ['Penetration Testing & Audits', 'OWASP Top 10 Compliance', 'Zero-Trust Auth & Data Safety'],
+      };
+    }
+    if (r.includes('video') || r.includes('motion')) {
+      return {
+        summary: 'Produces cinema-grade 4K edits, commercial launch trailers, dynamic social reels, color grading, and crisp motion graphics.',
+        highlights: ['4K Editing & Color Grading', 'Motion Graphics & VFX', 'Broadcast-Ready Sound Design'],
+      };
+    }
+    if (r.includes('ui/ux') || r.includes('design')) {
+      return {
+        summary: 'Transforms product ideas into pixel-perfect Figma design systems, responsive React interfaces, and smooth interactive user journeys.',
+        highlights: ['Figma-to-Code Precision', 'Responsive Mobile-First UI', 'Interactive Design Systems'],
+      };
+    }
+    if (r.includes('backend')) {
+      return {
+        summary: 'Architects high-throughput REST/GraphQL APIs, resilient PostgreSQL databases, and scalable cloud microservices.',
+        highlights: ['Scalable API Architecture', 'Database Modeling & Tuning', 'Cloud & Server Deployment'],
+      };
+    }
+    return {
+      summary: 'Engineers end-to-end full-stack web & software solutions from clean UI architecture to secure backend APIs and live deployment.',
+      highlights: ['End-to-End System Build', 'Clean, Maintainable Code', 'Sprint-Based Milestone Delivery'],
+    };
+  };
+
+  const selectedRoleInfo = selectedMember ? getRoleDetails(selectedMember.role) : null;
+
   return (
-    <section className="py-20 bg-gradient-to-b from-white via-slate-50/50 to-white relative overflow-hidden">
+    <section className="py-12 sm:py-20 bg-gradient-to-b from-white via-slate-50/50 to-white relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <ScrollReveal variant="fade-up">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4 relative z-20">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#5665F5]/10 text-[#5665F5] text-xs font-bold uppercase tracking-wider mb-3">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Slide 1 • Our Core Team</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#172033] tracking-tight">
-              Our Core Team Members
+          <div className="relative">
+            <h2 className="text-3xl sm:text-5xl font-black text-[#0f172a] tracking-tight leading-[1.1]">
+              Our Core{' '}
+              <span className="bg-gradient-to-r from-[#5665F5] via-[#7C66F5] to-[#06B6D4] bg-clip-text text-transparent">
+                Team Members
+              </span>
             </h2>
-            <p className="text-sm sm:text-base text-[#737B91] mt-2 max-w-2xl">
+            <div className="mt-3 flex items-center gap-2">
+              <span className="h-1 w-16 rounded-full bg-gradient-to-r from-[#5665F5] to-[#8B5CF6]" />
+              <span className="h-1 w-4 rounded-full bg-[#06B6D4]/60" />
+              <span className="h-1 w-1.5 rounded-full bg-[#5665F5]/40" />
+            </div>
+            <p className="text-sm sm:text-base text-[#475569] font-medium mt-3.5 max-w-2xl leading-relaxed">
               Meet our dedicated in-house engineers, designers, security analysts, and video editors. All projects are directly assigned and managed by our Super Admin.
             </p>
           </div>
@@ -73,10 +121,10 @@ export default function Slide1DiscoverTalent() {
               {teamMembers.length} Specialists
             </span>
 
-            <div className="inline-flex p-1 rounded-2xl bg-white border border-[#E9EAF2] shadow-sm">
+            <div className="inline-flex p-1 rounded-2xl bg-white border border-[#E9EAF2] shadow-sm w-full sm:w-auto justify-center">
               <button
                 onClick={() => setViewMode('coverflow')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`flex-1 sm:flex-initial justify-center px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                   viewMode === 'coverflow'
                     ? 'bg-[#5665F5] text-white shadow-sm shadow-[#5665F5]/30'
                     : 'text-[#737B91] hover:text-[#172033]'
@@ -122,7 +170,7 @@ export default function Slide1DiscoverTalent() {
           <ScrollReveal variant="zoom-in" delay={100} className="mb-14">
             {/* 3D Stage */}
             <div
-              className="relative w-full h-[460px] sm:h-[490px] flex items-center justify-center coverflow-stage overflow-hidden py-4"
+              className="relative w-full h-[480px] sm:h-[580px] flex items-center justify-center coverflow-stage overflow-hidden py-4"
               onMouseEnter={() => setIsAutoPlay(false)}
               onMouseLeave={() => setIsAutoPlay(true)}
             >
@@ -144,39 +192,39 @@ export default function Slide1DiscoverTalent() {
 
                 if (isCenter) {
                   translateX = 0;
-                  translateZ = 60;
+                  translateZ = isMobile ? 40 : 60;
                   rotateY = 0;
-                  scale = 1.04;
+                  scale = isMobile ? 1 : 1.04;
                   zIndex = 30;
                   opacity = 1;
                 } else if (diff === 1) {
-                  translateX = 240;
-                  translateZ = -40;
-                  rotateY = -22;
-                  scale = 0.89;
+                  translateX = isMobile ? 115 : 240;
+                  translateZ = isMobile ? -60 : -40;
+                  rotateY = isMobile ? -18 : -22;
+                  scale = isMobile ? 0.84 : 0.89;
                   zIndex = 20;
-                  opacity = 0.88;
+                  opacity = isMobile ? 0.65 : 0.88;
                 } else if (diff === -1) {
-                  translateX = -240;
-                  translateZ = -40;
-                  rotateY = 22;
-                  scale = 0.89;
+                  translateX = isMobile ? -115 : -240;
+                  translateZ = isMobile ? -60 : -40;
+                  rotateY = isMobile ? 18 : 22;
+                  scale = isMobile ? 0.84 : 0.89;
                   zIndex = 20;
-                  opacity = 0.88;
+                  opacity = isMobile ? 0.65 : 0.88;
                 } else if (diff === 2) {
-                  translateX = 420;
+                  translateX = isMobile ? 210 : 420;
                   translateZ = -120;
                   rotateY = -36;
                   scale = 0.77;
                   zIndex = 10;
-                  opacity = 0.55;
+                  opacity = isMobile ? 0 : 0.55;
                 } else if (diff === -2) {
-                  translateX = -420;
+                  translateX = isMobile ? -210 : -420;
                   translateZ = -120;
                   rotateY = 36;
                   scale = 0.77;
                   zIndex = 10;
-                  opacity = 0.55;
+                  opacity = isMobile ? 0 : 0.55;
                 } else {
                   translateX = diff > 0 ? 540 : -540;
                   translateZ = -200;
@@ -190,27 +238,42 @@ export default function Slide1DiscoverTalent() {
                   <div
                     key={member.id}
                     onClick={() => setActiveIndex(idx)}
-                    className={`absolute w-[260px] sm:w-[290px] h-[400px] sm:h-[420px] rounded-3xl p-3 bg-white border cursor-pointer select-none will-change-transform transition-[transform,opacity] duration-500 ease-out flex flex-col justify-between ${
+                    className={`absolute w-[235px] sm:w-[295px] h-[425px] sm:h-[525px] rounded-3xl p-2.5 sm:p-3.5 bg-white border cursor-pointer select-none will-change-[transform,opacity] transition-[transform,opacity] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col justify-between overflow-hidden ${
                       isCenter
-                        ? 'border-[#5665F5] ring-4 ring-[#5665F5]/25 shadow-2xl shadow-[#5665F5]/30'
-                        : 'border-[#E9EAF2] hover:border-[#5665F5]/50 shadow-lg'
+                        ? 'border-slate-200 shadow-[0_24px_50px_-12px_rgba(15,23,42,0.18)]'
+                        : 'border-[#E9EAF2] shadow-lg'
                     }`}
                     style={{
-                      transform: `translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
+                      transform: `translate3d(${translateX}px, 0, ${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
+                      backfaceVisibility: 'hidden',
+                      contain: 'layout style paint',
                       zIndex,
                       opacity: isAbsVisible ? opacity : 0,
                       pointerEvents: isAbsVisible ? 'auto' : 'none',
                     }}
                   >
                     <div>
-                      {/* Large Prominent Photo Area */}
-                      <div className="relative w-full h-56 sm:h-60 rounded-2xl overflow-hidden bg-gradient-to-br from-[#F6F5FF] via-slate-50 to-[#E9EAF2] border border-[#E9EAF2] mb-3 flex items-center justify-center shadow-inner">
+                      {/* High-End Portrait Photo Frame */}
+                      <div className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-gradient-to-br from-[#F6F5FF] via-slate-50 to-[#E9EAF2] ring-1 ring-inset ring-black/5 mb-3 flex items-center justify-center shadow-md group">
                         {member.avatar ? (
-                          <img
-                            src={member.avatar}
-                            alt={member.name}
-                            className="w-full h-full object-cover object-top"
-                          />
+                          <>
+                            <img
+                              src={member.avatar}
+                              alt={member.name}
+                              style={{
+                                transform: `scale(${member.avatarScale ?? 1})`,
+                                transformOrigin: 'center center',
+                              }}
+                              className="w-full h-full object-cover object-center transition-transform duration-700"
+                            />
+                            {/* Cinematic Bottom Scrim + Floating Studio Glass Pill */}
+                            <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0f172a]/70 via-[#0f172a]/20 to-transparent pointer-events-none" />
+                            <div className="absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
+                              <span className="px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[9px] font-bold uppercase tracking-wider text-white shadow-sm">
+                                Core Studio
+                              </span>
+                            </div>
+                          </>
                         ) : (
                           <div className="flex flex-col items-center justify-center p-4 text-center">
                             <div className="w-16 h-16 rounded-2xl bg-white border border-[#E9EAF2] shadow-xs flex items-center justify-center text-[#5665F5] mb-2">
@@ -221,20 +284,17 @@ export default function Slide1DiscoverTalent() {
                             </span>
                           </div>
                         )}
-
-                        {/* Status Badge */}
-                        <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-white/95 border border-[#E9EAF2] text-[9px] font-bold text-emerald-700 flex items-center gap-1.5 shadow-xs">
-                          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                          <span>Available</span>
-                        </span>
                       </div>
 
                       {/* Info */}
                       <div className="px-1">
-                        <h4 className="font-extrabold text-base text-[#172033] leading-tight truncate">
-                          {member.name}
-                        </h4>
-                        <p className="text-xs font-bold text-[#5665F5] truncate mt-0.5">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <h4 className="font-black text-base text-[#0f172a] leading-tight truncate">
+                            {member.name}
+                          </h4>
+                          <Sparkles className="w-3.5 h-3.5 text-[#5665F5] shrink-0" />
+                        </div>
+                        <p className="text-xs font-extrabold bg-gradient-to-r from-[#5665F5] to-[#7C3AED] bg-clip-text text-transparent truncate mt-0.5">
                           {member.role}
                         </p>
 
@@ -242,7 +302,7 @@ export default function Slide1DiscoverTalent() {
                           {member.skills.slice(0, 2).map((s) => (
                             <span
                               key={s}
-                              className="px-2 py-0.5 rounded-md bg-[#F6F5FF] border border-[#E9EAF2] text-[10px] font-semibold text-[#172033] truncate max-w-[120px]"
+                              className="px-2 py-0.5 rounded-lg bg-white border border-[#5665F5]/15 text-[10px] font-bold text-[#172033] shadow-2xs truncate max-w-[120px]"
                             >
                               {s}
                             </span>
@@ -252,17 +312,19 @@ export default function Slide1DiscoverTalent() {
                     </div>
 
                     {/* Bottom Status */}
-                    <div className="pt-2.5 px-1 border-t border-[#E9EAF2] flex items-center justify-between text-xs">
-                      <span className="text-[#737B91] font-semibold flex items-center gap-1 text-[11px]">
-                        <Briefcase className="w-3.5 h-3.5 text-[#5665F5]" />
+                    <div className="pt-2.5 px-1 border-t border-[#E9EAF2]/80 flex items-center justify-between gap-2 text-xs">
+                      <span className="text-[#475569] font-bold flex items-center gap-1.5 text-[11px] whitespace-nowrap">
+                        <span className="w-5 h-5 rounded-lg bg-[#F6F5FF] border border-[#5665F5]/15 flex items-center justify-center">
+                          <Briefcase className="w-3 h-3 text-[#5665F5]" />
+                        </span>
                         {member.assignedProjectsCount || 0} Projects
                       </span>
 
                       <span
-                        className={`font-bold px-3 py-1 rounded-full text-[10px] transition-all ${
+                        className={`font-bold px-3 py-1 rounded-full text-[10px] whitespace-nowrap transition-all ${
                           isCenter
-                            ? 'bg-[#5665F5] text-white shadow-xs'
-                            : 'bg-[#F6F5FF] text-[#5665F5]'
+                            ? 'bg-gradient-to-r from-[#5665F5] to-[#7C66F5] text-white shadow-md shadow-[#5665F5]/30'
+                            : 'bg-[#F6F5FF] text-[#5665F5] border border-[#5665F5]/15'
                         }`}
                       >
                         {isCenter ? 'Focus' : 'Click to View'}
@@ -335,12 +397,16 @@ export default function Slide1DiscoverTalent() {
 
                 <div className="relative z-10 flex flex-col md:flex-row gap-7 items-center md:items-start">
                   {/* Large Photo area */}
-                  <div className="w-full md:w-64 lg:w-72 h-72 sm:h-80 rounded-2xl overflow-hidden bg-gradient-to-br from-[#F6F5FF] via-slate-50 to-[#E9EAF2] border border-[#E9EAF2] flex-shrink-0 flex items-center justify-center shadow-md relative">
+                  <div className="w-full md:w-64 lg:w-72 aspect-[3/4] rounded-2xl overflow-hidden bg-gradient-to-br from-[#F6F5FF] via-slate-50 to-[#E9EAF2] border border-[#E9EAF2] flex-shrink-0 flex items-center justify-center shadow-md relative">
                     {selectedMember.avatar ? (
                       <img
                         src={selectedMember.avatar}
                         alt={selectedMember.name}
-                        className="w-full h-full object-cover object-top"
+                        style={{
+                          transform: `scale(${selectedMember.avatarScale ?? 1})`,
+                          transformOrigin: 'center center',
+                        }}
+                        className="w-full h-full object-cover object-center"
                       />
                     ) : (
                       <div className="flex flex-col items-center justify-center text-center p-3">
@@ -354,10 +420,6 @@ export default function Slide1DiscoverTalent() {
                         </span>
                       </div>
                     )}
-                    <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-white/90 backdrop-blur-md border border-[#E9EAF2] text-[10px] font-bold text-emerald-700 flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      <span>Available</span>
-                    </span>
                   </div>
 
                   {/* Member Details */}
@@ -399,8 +461,37 @@ export default function Slide1DiscoverTalent() {
                       ))}
                     </div>
 
+                    {/* Role Responsibilities & Studio Delivery Box */}
+                    {selectedRoleInfo && (
+                      <div className="mt-2 p-4 rounded-2xl bg-gradient-to-br from-[#F6F5FF]/90 via-white to-[#DFF7FF]/40 border border-[#E9EAF2] space-y-2.5 text-left">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#5665F5] flex items-center gap-1.5">
+                            <Layers className="w-3.5 h-3.5" />
+                            <span>Role Focus &amp; Core Deliverables</span>
+                          </span>
+                          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                            In-House Core Team
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#475569] leading-relaxed">
+                          {selectedRoleInfo.summary}
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-0.5">
+                          {selectedRoleInfo.highlights.map((item) => (
+                            <div
+                              key={item}
+                              className="px-2.5 py-1.5 rounded-xl bg-white border border-[#E9EAF2] text-[11px] font-semibold text-[#172033] flex items-center gap-1.5 shadow-2xs"
+                            >
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#5665F5] shrink-0" />
+                              <span className="truncate">{item}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
                     {/* Footer Actions */}
-                    <div className="pt-4 border-t border-[#E9EAF2] flex flex-wrap items-center justify-between gap-4">
+                    <div className="pt-4 border-t border-[#E9EAF2] flex flex-wrap items-center justify-center md:justify-between gap-3 sm:gap-4">
                       <div className="flex items-center gap-2 text-xs">
                         <span className="text-[#737B91]">Billing Rate:</span>
                         <span className="font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
@@ -459,19 +550,23 @@ export default function Slide1DiscoverTalent() {
                     className="w-[260px] rounded-3xl p-3.5 bg-white border border-[#E9EAF2] hover:border-[#5665F5]/50 shadow-md hover:shadow-xl transition-all duration-300 flex-shrink-0 cursor-pointer flex flex-col justify-between group hover:-translate-y-1.5"
                   >
                     <div>
-                      <div className="relative w-full h-52 rounded-2xl overflow-hidden bg-gradient-to-br from-[#F6F5FF] to-[#E9EAF2] border border-[#E9EAF2] mb-3 flex items-center justify-center">
+                      <div className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-gradient-to-br from-[#F6F5FF] to-[#E9EAF2] border border-[#E9EAF2] mb-3 flex items-center justify-center">
                         {member.avatar ? (
                           <img
                             src={member.avatar}
                             alt={member.name}
-                            className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform"
+                            style={{
+                              transform: `scale(${member.avatarScale ?? 1})`,
+                              transformOrigin: 'center center',
+                            }}
+                            className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform"
                           />
                         ) : (
                           <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center text-[#5665F5] shadow-xs">
                             <User className="w-6 h-6 text-[#5665F5]" />
                           </div>
                         )}
-                        <span className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-white/90 backdrop-blur-md border border-[#E9EAF2] text-[9px] font-bold text-emerald-700">
+                        <span className="absolute top-2 right-2 z-20 px-2 py-0.5 rounded-full bg-white/90 backdrop-blur-md border border-[#E9EAF2] text-[9px] font-bold text-emerald-700">
                           Active
                         </span>
                       </div>
@@ -513,12 +608,16 @@ export default function Slide1DiscoverTalent() {
               >
                 <div>
                   {/* Large Prominent Photo Area */}
-                  <div className="relative w-full h-72 sm:h-80 rounded-2xl overflow-hidden bg-gradient-to-br from-[#F6F5FF] via-slate-50 to-[#E9EAF2] border border-[#E9EAF2] mb-5 flex items-center justify-center group-hover:border-[#5665F5]/40 transition-all shadow-inner">
+                  <div className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-gradient-to-br from-[#F6F5FF] via-slate-50 to-[#E9EAF2] border border-[#E9EAF2] mb-5 flex items-center justify-center group-hover:border-[#5665F5]/40 transition-all shadow-inner">
                     {member.avatar ? (
                       <img
                         src={member.avatar}
                         alt={member.name}
-                        className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                        style={{
+                          transform: `scale(${member.avatarScale ?? 1})`,
+                          transformOrigin: 'center center',
+                        }}
+                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                       />
                     ) : (
                       <div className="flex flex-col items-center justify-center p-6 text-center space-y-2.5">
@@ -535,11 +634,6 @@ export default function Slide1DiscoverTalent() {
                       </div>
                     )}
 
-                    {/* Status Badge */}
-                    <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md border border-[#E9EAF2] text-[10px] font-bold text-emerald-700 flex items-center gap-1.5 shadow-xs">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                      <span>Available</span>
-                    </span>
                   </div>
 
                   {/* Profile Info Header */}

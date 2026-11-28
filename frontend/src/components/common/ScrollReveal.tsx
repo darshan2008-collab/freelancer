@@ -39,8 +39,8 @@ export default function ScrollReveal({
         }
       },
       {
-        threshold,
-        rootMargin: '0px 0px -40px 0px',
+        threshold: Math.min(threshold, 0.04),
+        rootMargin: '0px 0px -12px 0px',
       }
     );
 

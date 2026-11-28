@@ -171,16 +171,20 @@ export default function TeamAdminDashboard() {
   };
 
   return (
-    <div className="bg-[#F6F5FF]/50 min-h-screen py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="bg-[#F6F5FF]/50 min-h-screen py-5 sm:py-8 overflow-x-hidden">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-5 sm:space-y-8">
         {/* Top Team Admin Header */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E9EAF2] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="bg-white rounded-3xl p-4 sm:p-8 border border-[#E9EAF2] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="flex items-center gap-4">
             <div className="relative w-16 h-16 rounded-2xl overflow-hidden ring-2 ring-[#5665F5]/30 bg-[#F6F5FF] flex items-center justify-center shrink-0">
               {targetMember?.avatar ? (
                 <img
                   src={targetMember.avatar}
                   alt={targetMember.name}
+                  style={{
+                    transform: `scale(${targetMember.avatarScale ?? 1})`,
+                    transformOrigin: 'center top',
+                  }}
                   className="w-full h-full object-cover object-top"
                 />
               ) : (
@@ -265,7 +269,7 @@ export default function TeamAdminDashboard() {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex flex-wrap items-center gap-2 p-1.5 bg-white rounded-2xl border border-[#E9EAF2] w-fit shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-1.5 sm:gap-2 p-1.5 bg-white rounded-2xl border border-[#E9EAF2] w-full sm:w-fit shadow-xs">
           {[
             { id: 'tasks', label: 'My Assigned Tasks', icon: ClipboardList, count: myTasks.length },
             { id: 'orders', label: 'Assigned Client Orders', icon: Briefcase, count: myProjects.length },
@@ -278,14 +282,16 @@ export default function TeamAdminDashboard() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`flex items-center justify-between sm:justify-start gap-2 px-4 py-2.5 sm:py-2 rounded-xl text-xs font-bold transition-all cursor-pointer w-full sm:w-auto ${
                   isActive
                     ? 'bg-[#5665F5] text-white shadow-md shadow-[#5665F5]/25'
                     : 'text-[#172033] hover:text-[#5665F5] hover:bg-[#F6F5FF]'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
+                <span className="flex items-center gap-2">
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{tab.label}</span>
+                </span>
                 {tab.count !== undefined && (
                   <span
                     className={`text-[10px] px-2 py-0.5 rounded-full ${
@@ -302,19 +308,19 @@ export default function TeamAdminDashboard() {
 
         {/* TAB 1: MY ASSIGNED TASKS */}
         {activeTab === 'tasks' && (
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E9EAF2] shadow-sm space-y-5">
+          <div className="bg-white rounded-3xl p-4 sm:p-8 border border-[#E9EAF2] shadow-sm space-y-5">
             <div>
-              <h2 className="text-lg font-bold text-[#172033] flex items-center gap-2">
-                <ClipboardList className="w-5 h-5 text-[#5665F5]" />
+              <h2 className="text-base sm:text-lg font-bold text-[#172033] flex items-center gap-2">
+                <ClipboardList className="w-5 h-5 text-[#5665F5] shrink-0" />
                 <span>Tasks Assigned by Super Admin</span>
               </h2>
-              <p className="text-xs text-[#737B91] mt-0.5">
+              <p className="text-xs text-[#737B91] mt-1 leading-relaxed">
                 Update your task progress, add your GitHub / Drive deliverable link, and submit work notes directly to the Super Admin.
               </p>
             </div>
 
             {myTasks.length === 0 ? (
-              <div className="p-10 rounded-2xl bg-[#F6F5FF]/60 border border-[#E9EAF2] text-center space-y-2">
+              <div className="p-6 sm:p-10 rounded-2xl bg-[#F6F5FF]/60 border border-[#E9EAF2] text-center space-y-2">
                 <Sparkles className="w-8 h-8 text-[#5665F5] mx-auto" />
                 <h3 className="text-sm font-bold text-[#172033]">No Tasks Assigned Yet</h3>
                 <p className="text-xs text-[#737B91]">

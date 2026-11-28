@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '@/context/AppContext';
 import { TeamMember, ServiceCategory, TeamTask, Project } from '@/types';
+import PhotoCropModal from '@/components/common/PhotoCropModal';
 import {
   ShieldCheck,
   Users,
@@ -38,7 +39,13 @@ import {
   Video,
   Cpu,
   Film,
-  EyeOff
+  EyeOff,
+  ZoomIn,
+  ZoomOut,
+  RotateCcw,
+  Crop,
+  Menu,
+  X
 } from 'lucide-react';
 
 const SERVICE_ICON_OPTIONS = [
@@ -96,6 +103,7 @@ export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<
     'orders' | 'tasks' | 'services' | 'team' | 'cms' | 'live-users' | 'analytics'
   >('orders');
+  const [isTabMenuOpen, setIsTabMenuOpen] = useState(false);
   const [actionNotice, setActionNotice] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [liveRoleFilter, setLiveRoleFilter] = useState<'all' | 'client' | 'admin' | 'visitor'>('all');
@@ -104,10 +112,22 @@ export default function AdminDashboard() {
   // Team Member Modal State
   const [isMemberModalOpen, setIsMemberModalOpen] = useState(false);
   const [editingMemberId, setEditingMemberId] = useState<string | null>(null);
+  const [cropModal, setCropModal] = useState<{
+    isOpen: boolean;
+    imageSrc: string;
+    target: 'card' | 'form';
+    memberId?: string;
+    memberName?: string;
+  }>({
+    isOpen: false,
+    imageSrc: '',
+    target: 'card',
+  });
   const [memberForm, setMemberForm] = useState({
     name: '',
     role: '',
     avatar: '',
+    avatarScale: 1,
     githubUrl: 'https://github.com',
     linkedinUrl: 'https://linkedin.com',
     portfolioUrl: '',
@@ -250,6 +270,7 @@ export default function AdminDashboard() {
       name: '',
       role: 'Software Developer',
       avatar: '',
+      avatarScale: 1,
       githubUrl: 'https://github.com',
       linkedinUrl: 'https://linkedin.com',
       portfolioUrl: '',
@@ -269,6 +290,7 @@ export default function AdminDashboard() {
       name: member.name,
       role: member.role,
       avatar: member.avatar || '',
+      avatarScale: member.avatarScale ?? 1,
       githubUrl: member.githubUrl,
       linkedinUrl: member.linkedinUrl,
       portfolioUrl: member.portfolioUrl || '',
@@ -282,13 +304,29 @@ export default function AdminDashboard() {
     setIsMemberModalOpen(true);
   };
 
+  const handleAdjustAvatarScale = (member: TeamMember, delta: number) => {
+    const current = member.avatarScale ?? 1;
+    const next = Math.min(2.2, Math.max(0.6, Math.round((current + delta) * 100) / 100));
+    updateTeamMember(member.id, { avatarScale: next });
+  };
+
+  const handleResetAvatarScale = (memberId: string) => {
+    updateTeamMember(memberId, { avatarScale: 1 });
+  };
+
   const handleImageFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
       compressAndReadImage(file, (dataUrl) => {
-        setMemberForm((prev) => ({ ...prev, avatar: dataUrl }));
+        setCropModal({
+          isOpen: true,
+          imageSrc: dataUrl,
+          target: 'form',
+          memberName: memberForm.name || 'Member',
+        });
       });
     }
+    e.target.value = '';
   };
 
   const handleDirectMemberPhotoUpload = (
@@ -299,10 +337,26 @@ export default function AdminDashboard() {
     const file = e.target.files?.[0];
     if (file) {
       compressAndReadImage(file, (dataUrl) => {
-        updateTeamMember(memberId, { avatar: dataUrl });
-        showNotice(`Photo uploaded for "${memberName}"!`);
+        setCropModal({
+          isOpen: true,
+          imageSrc: dataUrl,
+          target: 'card',
+          memberId,
+          memberName,
+        });
       });
     }
+    e.target.value = '';
+  };
+
+  const handleApplyCrop = (croppedDataUrl: string) => {
+    if (cropModal.target === 'card' && cropModal.memberId) {
+      updateTeamMember(cropModal.memberId, { avatar: croppedDataUrl, avatarScale: 1 });
+      showNotice(`Photo cropped & aligned for "${cropModal.memberName || 'Member'}"!`);
+    } else if (cropModal.target === 'form') {
+      setMemberForm((prev) => ({ ...prev, avatar: croppedDataUrl, avatarScale: 1 }));
+    }
+    setCropModal({ isOpen: false, imageSrc: '', target: 'card' });
   };
 
   const handleSaveMember = (e: React.FormEvent) => {
@@ -324,6 +378,7 @@ export default function AdminDashboard() {
         name: memberForm.name,
         role: memberForm.role,
         avatar: memberForm.avatar,
+        avatarScale: memberForm.avatarScale,
         githubUrl: memberForm.githubUrl,
         linkedinUrl: memberForm.linkedinUrl,
         portfolioUrl: memberForm.portfolioUrl,
@@ -340,6 +395,7 @@ export default function AdminDashboard() {
         name: memberForm.name,
         role: memberForm.role,
         avatar: memberForm.avatar,
+        avatarScale: memberForm.avatarScale,
         githubUrl: memberForm.githubUrl,
         linkedinUrl: memberForm.linkedinUrl,
         portfolioUrl: memberForm.portfolioUrl,
@@ -527,9 +583,9 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* Navigation Tabs */}
-        <div className="flex flex-wrap items-center gap-2 p-1.5 bg-white rounded-2xl border border-[#E9EAF2] w-fit shadow-xs">
-          {[
+        {/* Sandwich Menu Navigation */}
+        {(() => {
+          const adminTabs = [
             { id: 'orders', label: 'Client Orders', icon: Briefcase, count: projects.length },
             { id: 'tasks', label: 'Assign Team Tasks', icon: ClipboardList, count: teamTasks.length },
             { id: 'services', label: 'Service Cards', icon: Layers, count: categories.length },
@@ -537,35 +593,81 @@ export default function AdminDashboard() {
             { id: 'cms', label: 'Website Customization', icon: Edit3 },
             { id: 'live-users', label: 'Live Users', icon: Activity, count: liveUsers.length },
             { id: 'analytics', label: 'Super Admin & Analytics', icon: BarChart3 },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id as any)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
-                  isActive
-                    ? 'bg-[#5665F5] text-white shadow-md shadow-[#5665F5]/25'
-                    : 'text-[#172033] hover:text-[#5665F5] hover:bg-[#F6F5FF]'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
-                {tab.count !== undefined && (
-                  <span
-                    className={`text-[10px] px-2 py-0.5 rounded-full ${
-                      isActive ? 'bg-white/20 text-white' : 'bg-[#F6F5FF] text-[#5665F5]'
-                    }`}
-                  >
-                    {tab.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+          ] as const;
+
+          const currentTab = adminTabs.find((t) => t.id === activeTab) || adminTabs[0];
+          const CurrentIcon = currentTab.icon;
+
+          return (
+            <div className="relative">
+              <div className="flex items-center justify-between gap-3 p-2.5 bg-white rounded-2xl border border-[#E9EAF2] shadow-xs">
+                <div className="flex items-center gap-2.5 px-2">
+                  <div className="w-8 h-8 rounded-xl bg-[#5665F5] text-white flex items-center justify-center shadow-sm shadow-[#5665F5]/25">
+                    <CurrentIcon className="w-4 h-4" />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs sm:text-sm font-extrabold text-[#172033]">
+                      {currentTab.label}
+                    </span>
+                    {'count' in currentTab && currentTab.count !== undefined && (
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F6F5FF] text-[#5665F5] border border-[#5665F5]/20">
+                        {currentTab.count}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setIsTabMenuOpen((prev) => !prev)}
+                  className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F6F5FF] hover:bg-[#5665F5] text-[#5665F5] hover:text-white text-xs font-bold border border-[#5665F5]/20 transition-all cursor-pointer"
+                  aria-label="Toggle Admin Sections Menu"
+                >
+                  {isTabMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+                  <span>Menu</span>
+                </button>
+              </div>
+
+              {isTabMenuOpen && (
+                <div className="mt-2 p-2.5 bg-white rounded-2xl border border-[#E9EAF2] shadow-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 animate-fade-in">
+                  {adminTabs.map((tab) => {
+                    const Icon = tab.icon;
+                    const isActive = activeTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveTab(tab.id);
+                          setIsTabMenuOpen(false);
+                        }}
+                        className={`flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                          isActive
+                            ? 'bg-[#5665F5] text-white shadow-md shadow-[#5665F5]/25'
+                            : 'text-[#172033] hover:text-[#5665F5] hover:bg-[#F6F5FF]'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2 truncate">
+                          <Icon className="w-4 h-4 shrink-0" />
+                          <span className="truncate">{tab.label}</span>
+                        </span>
+                        {'count' in tab && tab.count !== undefined && (
+                          <span
+                            className={`text-[10px] px-2 py-0.5 rounded-full shrink-0 ${
+                              isActive ? 'bg-white/20 text-white' : 'bg-[#F6F5FF] text-[#5665F5]'
+                            }`}
+                          >
+                            {tab.count}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {/* 1. CLIENT ORDERS TAB */}
         {activeTab === 'orders' && (
@@ -1036,12 +1138,16 @@ export default function AdminDashboard() {
                   >
                     <div className="space-y-3.5">
                       {/* Large Photo Upload */}
-                      <div className="relative w-full h-64 rounded-2xl overflow-hidden bg-gradient-to-br from-[#F6F5FF] via-slate-50 to-[#E9EAF2] border border-[#E9EAF2] flex items-center justify-center shadow-inner">
+                      <div className="relative w-full aspect-[3/4] rounded-2xl overflow-hidden bg-gradient-to-br from-[#F6F5FF] via-slate-50 to-[#E9EAF2] border border-[#E9EAF2] flex items-center justify-center shadow-inner">
                         {member.avatar ? (
                           <img
                             src={member.avatar}
                             alt={member.name}
-                            className="w-full h-full object-cover object-top"
+                            style={{
+                              transform: `scale(${member.avatarScale ?? 1})`,
+                              transformOrigin: 'center center',
+                            }}
+                            className="w-full h-full object-cover object-center transition-transform duration-200"
                           />
                         ) : (
                           <div className="flex flex-col items-center justify-center p-4 text-center space-y-2">
@@ -1053,7 +1159,54 @@ export default function AdminDashboard() {
                           </div>
                         )}
 
-                        <label className="absolute bottom-3 right-3 px-3.5 py-2 bg-white/95 hover:bg-white text-[#172033] text-xs font-bold rounded-xl shadow-md border border-[#E9EAF2] flex items-center gap-1.5 transition-all cursor-pointer">
+                        {member.avatar && (
+                          <div className="absolute bottom-3 left-3 z-20 flex items-center gap-0.5 bg-white/95 backdrop-blur-xs rounded-xl shadow-md border border-[#E9EAF2] p-1">
+                            <button
+                              type="button"
+                              onClick={() => handleAdjustAvatarScale(member, -0.1)}
+                              title="Minimize photo size"
+                              className="w-6 h-7 rounded-lg hover:bg-[#F6F5FF] text-[#172033] hover:text-[#5665F5] flex items-center justify-center transition-colors cursor-pointer"
+                            >
+                              <ZoomOut className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleResetAvatarScale(member.id)}
+                              title="Reset photo size to 100%"
+                              className="px-1 h-7 rounded-lg hover:bg-[#F6F5FF] text-[10px] font-bold text-[#172033] tabular-nums cursor-pointer"
+                            >
+                              {Math.round((member.avatarScale ?? 1) * 100)}%
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleAdjustAvatarScale(member, 0.1)}
+                              title="Maximize photo size"
+                              className="w-6 h-7 rounded-lg hover:bg-[#F6F5FF] text-[#172033] hover:text-[#5665F5] flex items-center justify-center transition-colors cursor-pointer"
+                            >
+                              <ZoomIn className="w-3.5 h-3.5" />
+                            </button>
+                            <div className="w-px h-4 bg-[#E9EAF2] mx-0.5" />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setCropModal({
+                                  isOpen: true,
+                                  imageSrc: member.avatar,
+                                  target: 'card',
+                                  memberId: member.id,
+                                  memberName: member.name,
+                                })
+                              }
+                              title="Crop & Align Photo"
+                              className="px-2 h-7 rounded-lg bg-[#F6F5FF] hover:bg-[#5665F5] text-[#5665F5] hover:text-white text-[10px] font-bold flex items-center gap-1 transition-colors cursor-pointer"
+                            >
+                              <Crop className="w-3 h-3" />
+                              <span>Crop</span>
+                            </button>
+                          </div>
+                        )}
+
+                        <label className="absolute bottom-3 right-3 z-20 px-2.5 py-1.5 sm:px-3.5 sm:py-2 bg-white/95 hover:bg-white text-[#172033] text-[11px] sm:text-xs font-bold rounded-xl shadow-md border border-[#E9EAF2] flex items-center gap-1.5 transition-all cursor-pointer">
                           <Camera className="w-4 h-4 text-[#5665F5]" />
                           <span>{member.avatar ? 'Change Photo' : 'Upload Photo'}</span>
                           <input
@@ -1530,21 +1683,102 @@ export default function AdminDashboard() {
               <div>
                 <label className="block text-xs font-bold text-[#172033] mb-1.5">Member Photo</label>
                 {memberForm.avatar ? (
-                  <div className="relative w-full h-56 rounded-2xl overflow-hidden border-2 border-[#5665F5] group">
-                    <img src={memberForm.avatar} alt="Preview" className="w-full h-full object-cover object-top" />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
-                      <label className="px-3.5 py-2 bg-white text-[#172033] rounded-xl text-xs font-bold cursor-pointer shadow-md flex items-center gap-1.5">
-                        <UploadCloud className="w-3.5 h-3.5 text-[#5665F5]" />
-                        <span>Replace Photo</span>
-                        <input type="file" accept="image/*" className="hidden" onChange={handleImageFileUpload} />
-                      </label>
+                  <div className="space-y-2.5">
+                    <div className="relative w-full h-56 rounded-2xl overflow-hidden border-2 border-[#5665F5] group bg-gradient-to-br from-[#F6F5FF] to-[#E9EAF2]">
+                      <img
+                        src={memberForm.avatar}
+                        alt="Preview"
+                        style={{
+                          transform: `scale(${memberForm.avatarScale})`,
+                          transformOrigin: 'center top',
+                        }}
+                        className="w-full h-full object-cover object-top transition-transform duration-150"
+                      />
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                        <label className="px-3.5 py-2 bg-white text-[#172033] rounded-xl text-xs font-bold cursor-pointer shadow-md flex items-center gap-1.5">
+                          <UploadCloud className="w-3.5 h-3.5 text-[#5665F5]" />
+                          <span>Replace Photo</span>
+                          <input type="file" accept="image/*" className="hidden" onChange={handleImageFileUpload} />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => setMemberForm((prev) => ({ ...prev, avatar: '', avatarScale: 1 }))}
+                          className="px-3.5 py-2 bg-rose-600 text-white rounded-xl text-xs font-bold shadow-md flex items-center gap-1"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Remove</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Manual Maximize / Minimize Size Adjuster */}
+                    <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-[#F6F5FF] border border-[#E9EAF2]">
                       <button
                         type="button"
-                        onClick={() => setMemberForm((prev) => ({ ...prev, avatar: '' }))}
-                        className="px-3.5 py-2 bg-rose-600 text-white rounded-xl text-xs font-bold shadow-md flex items-center gap-1"
+                        onClick={() =>
+                          setMemberForm((prev) => ({
+                            ...prev,
+                            avatarScale: Math.max(0.6, Math.round((prev.avatarScale - 0.1) * 100) / 100),
+                          }))
+                        }
+                        title="Minimize"
+                        className="w-7 h-7 rounded-lg bg-white border border-[#E9EAF2] hover:border-[#5665F5] text-[#172033] hover:text-[#5665F5] flex items-center justify-center shrink-0 cursor-pointer"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>Remove</span>
+                        <ZoomOut className="w-3.5 h-3.5" />
+                      </button>
+                      <input
+                        type="range"
+                        min="0.6"
+                        max="2.2"
+                        step="0.05"
+                        value={memberForm.avatarScale}
+                        onChange={(e) =>
+                          setMemberForm((prev) => ({
+                            ...prev,
+                            avatarScale: parseFloat(e.target.value),
+                          }))
+                        }
+                        className="flex-1 accent-[#5665F5] cursor-pointer"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setMemberForm((prev) => ({
+                            ...prev,
+                            avatarScale: Math.min(2.2, Math.round((prev.avatarScale + 0.1) * 100) / 100),
+                          }))
+                        }
+                        title="Maximize"
+                        className="w-7 h-7 rounded-lg bg-white border border-[#E9EAF2] hover:border-[#5665F5] text-[#172033] hover:text-[#5665F5] flex items-center justify-center shrink-0 cursor-pointer"
+                      >
+                        <ZoomIn className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="text-[11px] font-bold text-[#172033] tabular-nums w-10 text-right">
+                        {Math.round(memberForm.avatarScale * 100)}%
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setMemberForm((prev) => ({ ...prev, avatarScale: 1 }))}
+                        title="Reset to 100%"
+                        className="w-7 h-7 rounded-lg bg-white border border-[#E9EAF2] hover:border-[#5665F5] text-[#737B91] hover:text-[#5665F5] flex items-center justify-center shrink-0 cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCropModal({
+                            isOpen: true,
+                            imageSrc: memberForm.avatar,
+                            target: 'form',
+                            memberName: memberForm.name || 'Member',
+                          })
+                        }
+                        title="Crop & Align Photo"
+                        className="px-2.5 h-7 rounded-lg bg-[#5665F5] hover:bg-[#4351E8] text-white text-[11px] font-bold flex items-center gap-1 shrink-0 cursor-pointer"
+                      >
+                        <Crop className="w-3 h-3" />
+                        <span>Crop &amp; Align</span>
                       </button>
                     </div>
                   </div>
@@ -1773,6 +2007,15 @@ export default function AdminDashboard() {
           </div>
         </div>
       )}
+
+      {/* Photo Crop & Size Alignment Modal */}
+      <PhotoCropModal
+        isOpen={cropModal.isOpen}
+        imageSrc={cropModal.imageSrc}
+        title={`Crop & Align — ${cropModal.memberName || 'Team Photo'}`}
+        onClose={() => setCropModal({ isOpen: false, imageSrc: '', target: 'card' })}
+        onApplyCrop={handleApplyCrop}
+      />
     </div>
   );
 }

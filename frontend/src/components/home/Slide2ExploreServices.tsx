@@ -48,14 +48,18 @@ export default function Slide2ExploreServices() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <ScrollReveal variant="fade-up" className="text-center max-w-3xl mx-auto mb-12">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#5665F5]/10 text-[#5665F5] text-xs font-bold uppercase tracking-wider mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Slide 2 • Hardware, Software & Video Editing</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-[#172033] tracking-tight">
-            Our Dedicated Solutions & Services
+          <h2 className="text-3xl sm:text-5xl font-black text-[#0f172a] tracking-tight leading-[1.1]">
+            Our Dedicated{' '}
+            <span className="bg-gradient-to-r from-[#5665F5] via-[#7C66F5] to-[#06B6D4] bg-clip-text text-transparent">
+              Solutions & Services
+            </span>
           </h2>
-          <p className="text-sm sm:text-base text-[#737B91] mt-2">
+          <div className="mt-3 flex items-center justify-center gap-2">
+            <span className="h-1 w-16 rounded-full bg-gradient-to-r from-[#5665F5] to-[#8B5CF6]" />
+            <span className="h-1 w-4 rounded-full bg-[#06B6D4]/60" />
+            <span className="h-1 w-1.5 rounded-full bg-[#5665F5]/40" />
+          </div>
+          <p className="text-sm sm:text-base text-[#475569] font-medium mt-3.5 max-w-2xl mx-auto leading-relaxed">
             Our in-house team specializes in Hardware Solutions, Software Solutions (Web, Full Stack, Mobile Apps & Cybersecurity), and Video Editing. All work is quoted based on project scope in Indian Rupees (₹).
           </p>
 
