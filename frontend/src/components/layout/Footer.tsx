@@ -35,7 +35,7 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top Newsletter & Value Proposition Banner */}
         <ScrollReveal variant="fade-up">
-          <div className="bg-gradient-to-r from-white via-white to-[#DFF7FF]/40 rounded-3xl p-8 sm:p-10 border border-[#E9EAF2] shadow-sm mb-16 flex flex-col lg:flex-row items-center justify-between gap-8">
+          <div className="bg-gradient-to-r from-white via-[#FEFCE8] to-[#FEF9C3]/60 dark:from-[#121215] dark:via-[#18181B] dark:to-[#121215] rounded-3xl p-8 sm:p-10 border border-[#E9EAF2] dark:border-zinc-800 shadow-sm mb-16 flex flex-col lg:flex-row items-center justify-between gap-8">
             <div className="max-w-xl">
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#5665F5]/10 text-[#5665F5] text-xs font-semibold mb-3">
                 <Sparkles className="w-3.5 h-3.5" />
@@ -53,7 +53,7 @@ export default function Footer() {
               {subscribed ? (
                 <div className="flex items-center gap-2 p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-2xl text-xs font-semibold">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  <span>You are subscribed! Welcome to NEXTZOVA Weekly.</span>
+                  <span>You are subscribed! Welcome to ZeroWatts Weekly.</span>
                 </div>
               ) : (
                 <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-2.5 max-w-md w-full">
@@ -86,22 +86,35 @@ export default function Footer() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 pb-12 border-b border-[#E9EAF2]">
           {/* Brand Info */}
           <div className="sm:col-span-2 lg:col-span-2">
-            <Link href="/" className="flex items-center gap-2.5 mb-4">
-              <div className="w-9 h-9 rounded-2xl bg-[#5665F5] flex items-center justify-center text-white shadow-md shadow-[#5665F5]/25">
-                <Code2 className="w-5 h-5" />
-              </div>
-              <span className="font-extrabold text-xl text-[#172033] tracking-tight">
-                {siteContent?.studioName || 'DevSphere'}
-              </span>
+            <Link href="/" className="inline-flex items-center mb-4 group">
+              <img
+                src="/zerowatts-logo.jpg"
+                alt={siteContent?.studioName || 'ZeroWatts'}
+                className="h-11 sm:h-12 w-auto object-contain rounded-xl bg-black p-0.5 shadow-md shadow-black/20 group-hover:scale-[1.02] transition-transform duration-300"
+              />
             </Link>
             <p className="text-xs text-[#737B91] leading-relaxed max-w-sm mb-3">
               An integrated studio team delivering custom Hardware Solutions, Software Development, Cybersecurity, and 4K Video Editing — priced transparently in Indian Rupees (₹ INR).
             </p>
             <p className="text-[11px] font-semibold text-[#5665F5] mb-6">
-              {siteContent?.contactEmail || 'studio@devsphere.studio'} • {siteContent?.contactPhone || '+91 98765 43210'}
+              {(!siteContent?.contactEmail || siteContent.contactEmail === 'studio@devsphere.studio' ? 'zerowatts26@gmail.com' : siteContent.contactEmail)} • {(!siteContent?.contactPhone || siteContent.contactPhone === '+91 98765 43210' ? '+91 93614 19837' : siteContent.contactPhone)}
             </p>
 
             <div className="flex items-center gap-3">
+              <a
+                href="https://www.instagram.com/zerowatts._org/?utm_source=ig_web_button_share_sheet"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-8 h-8 rounded-xl bg-white dark:bg-zinc-900 border border-[#E9EAF2] dark:border-zinc-800 text-[#172033] dark:text-[#FACC15] hover:text-[#CA8A04] dark:hover:text-[#09090B] hover:bg-[#FEFCE8] dark:hover:bg-[#FACC15] hover:border-[#FACC15] flex items-center justify-center transition-all shadow-sm"
+                aria-label="ZeroWatts Instagram"
+                title="Follow us on Instagram"
+              >
+                <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                </svg>
+              </a>
               <a
                 href="https://github.com"
                 target="_blank"
@@ -242,7 +255,7 @@ export default function Footer() {
               <ShieldCheck className="w-4 h-4 shrink-0" />
               <span>100% In-House Team Delivery</span>
             </span>
-            <span className="whitespace-nowrap">© 2026 NEXTZOVA. All rights reserved.</span>
+            <span className="whitespace-nowrap">© 2026 ZeroWatts. All rights reserved.</span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center lg:justify-end gap-x-5 gap-y-2 whitespace-nowrap">
@@ -256,7 +269,7 @@ export default function Footer() {
               Sign In / Portal
             </Link>
             <span className="flex items-center gap-1 text-[#737B91]">
-              Crafted with <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500 inline shrink-0" /> by NEXTZOVA
+              Crafted with <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500 inline shrink-0" /> by ZeroWatts
             </span>
           </div>
         </div>

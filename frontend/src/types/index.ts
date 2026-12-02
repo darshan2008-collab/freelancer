@@ -84,6 +84,16 @@ export interface TeamMember {
   assignedProjectsCount?: number;
 }
 
+export interface PreviousProject {
+  id: string;
+  title: string;
+  url: string;
+  category: string;
+  description?: string;
+  customImage?: string;
+  createdAt?: string;
+}
+
 export interface TeamTask {
   id: string;
   title: string;

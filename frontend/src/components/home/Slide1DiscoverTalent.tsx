@@ -99,16 +99,18 @@ export default function Slide1DiscoverTalent() {
         <ScrollReveal variant="fade-up">
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4 relative z-20">
           <div className="relative">
-            <h2 className="text-3xl sm:text-5xl font-black text-[#0f172a] tracking-tight leading-[1.1]">
+            <h2 className="text-3xl sm:text-5xl font-black text-[#0f172a] dark:text-white tracking-tight leading-[1.1]">
               Our Core{' '}
-              <span className="bg-gradient-to-r from-[#5665F5] via-[#7C66F5] to-[#06B6D4] bg-clip-text text-transparent">
+              <span className="heading-gradient-shimmer bg-gradient-to-r from-[#CA8A04] via-[#FACC15] to-[#CA8A04] dark:from-[#FACC15] dark:via-[#FEF08A] dark:to-[#EAB308] bg-clip-text text-transparent">
                 Team Members
               </span>
             </h2>
-            <div className="mt-3 flex items-center gap-2">
-              <span className="h-1 w-16 rounded-full bg-gradient-to-r from-[#5665F5] to-[#8B5CF6]" />
-              <span className="h-1 w-4 rounded-full bg-[#06B6D4]/60" />
-              <span className="h-1 w-1.5 rounded-full bg-[#5665F5]/40" />
+            <div className="mt-3.5 flex items-center gap-2.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#FACC15]/60 animate-pulse" />
+              <div className="zw-heading-track">
+                <div className="zw-heading-beam" />
+              </div>
+              <span className="h-1.5 w-1.5 rounded-full bg-[#FACC15]/60 animate-pulse" />
             </div>
             <p className="text-sm sm:text-base text-[#475569] font-medium mt-3.5 max-w-2xl leading-relaxed">
               Meet our dedicated in-house engineers, designers, security analysts, and video editors. All projects are directly assigned and managed by our Super Admin.
@@ -170,7 +172,7 @@ export default function Slide1DiscoverTalent() {
           <ScrollReveal variant="zoom-in" delay={100} className="mb-14">
             {/* 3D Stage */}
             <div
-              className="relative w-full h-[480px] sm:h-[580px] flex items-center justify-center coverflow-stage overflow-hidden py-4"
+              className="relative w-full h-[460px] sm:h-[580px] flex items-center justify-center coverflow-stage overflow-hidden py-4 touch-pan-y"
               onMouseEnter={() => setIsAutoPlay(false)}
               onMouseLeave={() => setIsAutoPlay(true)}
             >
@@ -312,14 +314,7 @@ export default function Slide1DiscoverTalent() {
                     </div>
 
                     {/* Bottom Status */}
-                    <div className="pt-2.5 px-1 border-t border-[#E9EAF2]/80 flex items-center justify-between gap-2 text-xs">
-                      <span className="text-[#475569] font-bold flex items-center gap-1.5 text-[11px] whitespace-nowrap">
-                        <span className="w-5 h-5 rounded-lg bg-[#F6F5FF] border border-[#5665F5]/15 flex items-center justify-center">
-                          <Briefcase className="w-3 h-3 text-[#5665F5]" />
-                        </span>
-                        {member.assignedProjectsCount || 0} Projects
-                      </span>
-
+                    <div className="pt-2.5 px-1 border-t border-[#E9EAF2]/80 flex items-center justify-end gap-2 text-xs">
                       <span
                         className={`font-bold px-3 py-1 rounded-full text-[10px] whitespace-nowrap transition-all ${
                           isCenter
@@ -336,7 +331,7 @@ export default function Slide1DiscoverTalent() {
             </div>
 
             {/* Deck Navigation Controls */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6 max-w-3xl mx-auto px-4">
+            <div className="flex flex-wrap items-center justify-center gap-6 mt-6 max-w-3xl mx-auto px-4">
               {/* Prev / Next */}
               <div className="flex items-center gap-2">
                 <button
@@ -369,23 +364,6 @@ export default function Slide1DiscoverTalent() {
                     }`}
                     aria-label={`Jump to team member ${i + 1}`}
                   />
-                ))}
-              </div>
-
-              {/* Member Pill Selector */}
-              <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1">
-                {teamMembers.map((m, i) => (
-                  <button
-                    key={m.id}
-                    onClick={() => setActiveIndex(i)}
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
-                      activeIndex === i
-                        ? 'bg-[#5665F5] text-white shadow-xs'
-                        : 'bg-white hover:bg-[#F6F5FF] text-[#737B91] border border-[#E9EAF2]'
-                    }`}
-                  >
-                    {m.name.split(' ')[0]}
-                  </button>
                 ))}
               </div>
             </div>
@@ -436,13 +414,6 @@ export default function Slide1DiscoverTalent() {
                           {selectedMember.role}
                         </p>
                       </div>
-
-                      <div className="inline-flex items-center gap-2 self-center md:self-start bg-[#F6F5FF] px-3.5 py-1.5 rounded-xl border border-[#E9EAF2]">
-                        <Briefcase className="w-4 h-4 text-[#5665F5]" />
-                        <span className="text-xs font-bold text-[#172033]">
-                          {selectedMember.assignedProjectsCount || 0} Assigned Projects
-                        </span>
-                      </div>
                     </div>
 
                     <p className="text-sm text-[#737B91] leading-relaxed max-w-3xl">
@@ -463,7 +434,7 @@ export default function Slide1DiscoverTalent() {
 
                     {/* Role Responsibilities & Studio Delivery Box */}
                     {selectedRoleInfo && (
-                      <div className="mt-2 p-4 rounded-2xl bg-gradient-to-br from-[#F6F5FF]/90 via-white to-[#DFF7FF]/40 border border-[#E9EAF2] space-y-2.5 text-left">
+                      <div className="mt-2 p-4 rounded-2xl bg-gradient-to-br from-[#FEFCE8] via-white to-[#FEF9C3]/60 dark:from-zinc-900 dark:via-zinc-950 dark:to-zinc-900 border border-[#E9EAF2] dark:border-zinc-800 space-y-2.5 text-left">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#5665F5] flex items-center gap-1.5">
                             <Layers className="w-3.5 h-3.5" />
@@ -579,10 +550,7 @@ export default function Slide1DiscoverTalent() {
                       </p>
                     </div>
 
-                    <div className="pt-2.5 mt-3 border-t border-[#E9EAF2] flex items-center justify-between text-[11px]">
-                      <span className="text-[#737B91] font-medium">
-                        {member.assignedProjectsCount || 0} Projects
-                      </span>
+                    <div className="pt-2.5 mt-3 border-t border-[#E9EAF2] flex items-center justify-end text-[11px]">
                       <span className="text-[#5665F5] font-bold group-hover:translate-x-0.5 transition-transform flex items-center">
                         <span>Inspect</span>
                         <ArrowRight className="w-3 h-3 ml-0.5" />
@@ -646,11 +614,6 @@ export default function Slide1DiscoverTalent() {
                         <p className="text-xs font-bold text-[#5665F5] mt-1">
                           {member.role}
                         </p>
-                      </div>
-
-                      <div className="flex items-center gap-1 text-[11px] text-[#737B91] font-semibold bg-[#F6F5FF] px-2.5 py-1 rounded-lg border border-[#E9EAF2] shrink-0">
-                        <Briefcase className="w-3 h-3 text-[#5665F5]" />
-                        <span>{member.assignedProjectsCount || 0} Projects</span>
                       </div>
                     </div>
 

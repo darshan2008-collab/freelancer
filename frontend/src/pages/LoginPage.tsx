@@ -14,7 +14,10 @@ import {
   Eye,
   EyeOff,
   Building2,
-  X
+  X,
+  Sun,
+  Moon,
+  Zap
 } from 'lucide-react';
 
 interface LoginPageProps {
@@ -30,6 +33,8 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
     registerClientAccount,
     loginWithGoogleProfile,
     authenticateUnifiedLogin,
+    theme,
+    toggleTheme,
   } = useApp();
 
   const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>(initialMode);
@@ -59,7 +64,7 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
     if (videoRef.current) {
       videoRef.current.muted = true;
       videoRef.current.defaultMuted = true;
-      videoRef.current.play().catch(() => {});
+      videoRef.current.play().catch(() => { });
     }
   }, []);
 
@@ -229,47 +234,77 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#F6F5FF] via-white to-[#DFF7FF]/40 py-6 px-4 sm:px-6 flex flex-col items-center justify-center relative overflow-hidden">
-      {/* Subtle Ambient Background Orbs */}
-      <div className="absolute -top-24 -left-24 w-80 h-80 bg-[#5665F5]/10 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-[#A78BFA]/15 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen bg-gradient-to-br from-[#FEFCE8] via-white to-[#FEF08A]/70 dark:from-[#060608] dark:via-[#09090C] dark:to-[#110F06] py-6 px-4 sm:px-6 flex flex-col items-center justify-center relative overflow-hidden transition-colors">
+      {/* Live Running Shadow-Video Ambient Theme Layers */}
+      <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        <div className="zw-login-aurora-1 absolute -top-32 -left-24 w-[460px] h-[460px] rounded-full bg-yellow-400/25 dark:bg-[#FACC15]/[0.14] blur-[110px]" />
+        <div className="zw-login-aurora-2 absolute -bottom-36 -right-24 w-[500px] h-[500px] rounded-full bg-amber-400/25 dark:bg-[#EAB308]/[0.12] blur-[120px]" />
+        <div className="zw-login-beam absolute -top-1/2 left-0 w-[42%] h-[200%] bg-gradient-to-r from-transparent via-yellow-300/20 dark:via-[#FACC15]/[0.07] to-transparent blur-2xl" />
+      </div>
 
-      {/* Back to Site Button */}
-      <div className="w-full max-w-[820px] mb-3.5 relative z-10 flex items-center justify-start">
+      {/* Top Bar: Back to Site & Theme Toggle */}
+      <div className="w-full max-w-[840px] mb-3.5 relative z-10 flex items-center justify-between">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/95 hover:bg-[#F6F5FF] text-[#172033] hover:text-[#5665F5] text-xs font-bold border border-[#E9EAF2] hover:border-[#5665F5]/40 shadow-xs transition-all group"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/95 dark:bg-[#111114] hover:bg-[#FEFCE8] dark:hover:bg-zinc-800 text-[#172033] dark:text-zinc-200 hover:text-[#CA8A04] dark:hover:text-[#FACC15] text-xs font-bold border border-[#E9EAF2] dark:border-white/[0.1] hover:border-yellow-500/40 shadow-xs transition-all group"
         >
-          <ArrowLeft className="w-4 h-4 text-[#5665F5] group-hover:-translate-x-0.5 transition-transform" />
+          <ArrowLeft className="w-3.5 h-3.5 text-[#CA8A04] dark:text-[#FACC15] group-hover:-translate-x-0.5 transition-transform" />
           <span>Back to Site</span>
         </Link>
+
+        <div className="flex items-center gap-2.5">
+          <Link to="/" className="inline-flex items-center">
+            <img
+              src="/zerowatts-logo.jpg"
+              alt="ZeroWatts"
+              className="h-9 sm:h-10 w-auto object-contain rounded-xl bg-black p-0.5"
+            />
+          </Link>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            title={theme === 'dark' ? 'Switch to Light Mode (Yellow & White)' : 'Switch to Dark Mode (Black & Yellow)'}
+            className="w-9 h-9 rounded-xl bg-white/95 dark:bg-[#111114] border border-[#E9EAF2] dark:border-white/[0.1] hover:border-yellow-500 text-amber-600 dark:text-yellow-400 flex items-center justify-center shadow-xs transition-all cursor-pointer"
+          >
+            {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+        </div>
       </div>
 
       {/* Compact Single Unified Login Card */}
-      <div className="w-full max-w-[820px] bg-white rounded-3xl shadow-2xl shadow-[#5665F5]/10 border border-[#E9EAF2] overflow-hidden grid grid-cols-1 md:grid-cols-12 relative z-10">
-        {/* Left Panel: Zoomed-Out Perfectly Aligned Video in Original Colors */}
-        <div className="md:col-span-6 relative min-h-[210px] md:min-h-[440px] bg-[#CC9A74] flex items-center justify-center overflow-hidden">
-          <div className="w-full aspect-video relative scale-[1.02]">
-            <video
-              ref={videoRef}
-              autoPlay
-              loop
-              muted
-              playsInline
-              poster="/videos/login-side-frame.jpg"
-              preload="auto"
-              className="w-full h-full object-cover object-center [mask-image:linear-gradient(to_bottom,transparent_0%,black_12%,black_88%,transparent_100%)]"
-            >
-              <source src="/videos/login-side.mp4" type="video/mp4" />
-            </video>
+      <div className="w-full max-w-[840px] bg-white dark:bg-[#0D0D10] rounded-[28px] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.45)] dark:shadow-[0_32px_100px_-15px_rgba(250,204,21,0.12)] border border-[#E9EAF2] dark:border-white/[0.08] overflow-hidden grid grid-cols-1 md:grid-cols-12 relative z-10 backdrop-blur-xl">
+        {/* Left Panel: ZeroWatts Ultra-Realistic 3D Bulb Energy Animation */}
+        <div className="md:col-span-6 relative min-h-[260px] sm:min-h-[320px] md:min-h-[500px] bg-[#070709] flex items-center justify-center overflow-hidden border-b md:border-b-0 md:border-r border-[#E9EAF2] dark:border-white/[0.06]">
+          <iframe
+            src="/zerowatts-signin-3d-animation.html"
+            title="ZeroWatts 3D Energy Animation"
+            className="w-full h-full min-h-[260px] sm:min-h-[320px] md:min-h-[500px] border-0 bg-[#070709]"
+          />
+
+          {/* Top-Left Portal Pill Badge */}
+          <div className="absolute top-4 left-4 pointer-events-none z-10">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/65 backdrop-blur-md border border-[#FACC15]/30 text-[10px] font-extrabold tracking-widest uppercase text-[#FACC15] shadow-lg shadow-black/40">
+              <Zap className="w-3 h-3 fill-[#FACC15]" />
+              <span>ZEROWATTS. PORTAL</span>
+            </span>
+          </div>
+
+          {/* Bottom Gradient & Copy Overlay */}
+          <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 bg-gradient-to-t from-black/95 via-black/60 to-transparent pointer-events-none z-10">
+            <h2 className="text-lg sm:text-xl font-extrabold text-white tracking-tight">
+              Power up your next build<span className="text-[#FACC15]">.</span>
+            </h2>
+            <p className="text-[11px] sm:text-xs text-zinc-400 mt-1 leading-relaxed">
+              Track hardware, software &amp; 4K video editing milestones in real time.
+            </p>
           </div>
         </div>
 
         {/* Right Panel: Compact Unified Sign In / Create Account Form */}
-        <div className="md:col-span-6 p-6 sm:p-7 flex flex-col justify-center">
+        <div className="md:col-span-6 p-6 sm:p-8 flex flex-col justify-center bg-white dark:bg-gradient-to-b dark:from-[#121216] dark:to-[#0C0C0F]">
           {/* Top Mode Tabs */}
           {mode !== 'forgot' && (
-            <div className="flex p-1 rounded-xl bg-[#F6F5FF] border border-[#E9EAF2] mb-5">
+            <div className="flex p-1 rounded-2xl bg-[#FEFCE8] dark:bg-[#09090B] border border-[#E9EAF2] dark:border-white/[0.07] mb-5 shadow-inner">
               <button
                 type="button"
                 onClick={() => {
@@ -277,11 +312,10 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
                   setError('');
                   setSuccessMsg('');
                 }}
-                className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  mode === 'login'
-                    ? 'bg-white text-[#5665F5] shadow-xs border border-[#E9EAF2]'
-                    : 'text-[#737B91] hover:text-[#172033]'
-                }`}
+                className={`flex-1 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${mode === 'login'
+                    ? 'bg-[#FACC15] text-[#09090B] shadow-md shadow-yellow-500/20'
+                    : 'text-[#737B91] dark:text-zinc-400 hover:text-[#172033] dark:hover:text-white'
+                  }`}
               >
                 Sign In
               </button>
@@ -292,11 +326,10 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
                   setError('');
                   setSuccessMsg('');
                 }}
-                className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  mode === 'signup'
-                    ? 'bg-white text-[#5665F5] shadow-xs border border-[#E9EAF2]'
-                    : 'text-[#737B91] hover:text-[#172033]'
-                }`}
+                className={`flex-1 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${mode === 'signup'
+                    ? 'bg-[#FACC15] text-[#09090B] shadow-md shadow-yellow-500/20'
+                    : 'text-[#737B91] dark:text-zinc-400 hover:text-[#172033] dark:hover:text-white'
+                  }`}
               >
                 Create Account
               </button>
@@ -305,12 +338,12 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
 
           {/* Heading */}
           <div className="mb-4">
-            <h1 className="text-lg sm:text-xl font-extrabold text-[#172033] tracking-tight">
-              {mode === 'login' && 'Sign in to your account'}
+            <h1 className="text-xl sm:text-[22px] font-extrabold text-[#172033] dark:text-white tracking-tight">
+              {mode === 'login' && 'Sign in to ZeroWatts'}
               {mode === 'signup' && 'Create a free client account'}
               {mode === 'forgot' && 'Reset your password'}
             </h1>
-            <p className="text-[11px] sm:text-xs text-[#737B91] mt-0.5">
+            <p className="text-[11px] sm:text-xs text-[#737B91] dark:text-zinc-400 mt-1 leading-relaxed">
               {mode === 'login' && 'Sign in with your Client email or Super Admin / Team Admin credentials.'}
               {mode === 'signup' && 'Create your client account to place orders and track live progress.'}
               {mode === 'forgot' && 'Enter your email address to receive a password recovery link.'}
@@ -318,27 +351,27 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
           </div>
 
           {successMsg && (
-            <div className="mb-3.5 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <div className="mb-3.5 p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>{successMsg}</span>
             </div>
           )}
 
           {error && (
-            <div className="mb-3.5 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold">
+            <div className="mb-3.5 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 text-rose-700 dark:text-rose-300 text-[11px] font-semibold">
               {error}
             </div>
           )}
 
           {mode === 'forgot' ? (
             resetSent ? (
-              <div className="py-7 text-center space-y-3 bg-[#F6F5FF]/50 rounded-2xl border border-[#E9EAF2] p-5">
-                <div className="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+              <div className="py-7 text-center space-y-3 bg-[#FEFCE8]/60 dark:bg-zinc-900/60 rounded-2xl border border-[#E9EAF2] dark:border-white/[0.08] p-5">
+                <div className="w-11 h-11 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
-                <h3 className="text-base font-extrabold text-[#172033]">Recovery Link Sent!</h3>
-                <p className="text-[11px] text-[#737B91]">
-                  Instructions sent to <strong className="text-[#172033]">{identifier}</strong>.
+                <h3 className="text-base font-extrabold text-[#172033] dark:text-white">Recovery Link Sent!</h3>
+                <p className="text-[11px] text-[#737B91] dark:text-zinc-400">
+                  Instructions sent to <strong className="text-[#172033] dark:text-white">{identifier}</strong>.
                 </p>
                 <button
                   type="button"
@@ -346,7 +379,7 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
                     setResetSent(false);
                     setMode('login');
                   }}
-                  className="px-5 py-2 rounded-xl bg-[#5665F5] hover:bg-[#4351E8] text-white text-xs font-bold cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-[#FACC15] hover:bg-[#EAB308] text-[#09090B] text-xs font-extrabold cursor-pointer"
                 >
                   Back to Sign In
                 </button>
@@ -354,24 +387,24 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-3.5">
                 <div>
-                  <label className="block text-[11px] font-bold text-[#172033] mb-1">
+                  <label className="block text-[11px] font-bold text-[#172033] dark:text-zinc-200 mb-1.5">
                     Email Address *
                   </label>
                   <div className="relative">
-                    <Mail className="w-3.5 h-3.5 text-[#737B91] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Mail className="w-3.5 h-3.5 text-[#737B91] dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="email"
                       required
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
                       placeholder="you@example.com"
-                      className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-[#E9EAF2] text-xs text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#5665F5]"
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[#FAFAFA] dark:bg-[#09090B] border border-[#E9EAF2] dark:border-white/[0.08] text-xs text-[#172033] dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#FACC15]/40 focus:border-[#FACC15] transition-all"
                     />
                   </div>
                 </div>
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-xl bg-[#5665F5] hover:bg-[#4351E8] text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full py-2.5 rounded-xl bg-[#FACC15] hover:bg-[#EAB308] text-[#09090B] font-extrabold text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-lg shadow-yellow-500/20"
                 >
                   <span>Send Recovery Email</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -379,7 +412,7 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
                 <button
                   type="button"
                   onClick={() => setMode('login')}
-                  className="w-full py-1.5 text-[11px] font-bold text-[#737B91] hover:text-[#5665F5] cursor-pointer"
+                  className="w-full py-1.5 text-[11px] font-bold text-[#737B91] dark:text-zinc-400 hover:text-[#CA8A04] dark:hover:text-[#FACC15] cursor-pointer"
                 >
                   ← Return to Sign In
                 </button>
@@ -393,7 +426,7 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
                 onClick={() => {
                   window.location.href = '/api/auth/google';
                 }}
-                className="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#F6F5FF] border border-[#E9EAF2] hover:border-[#5665F5]/50 shadow-xs transition-all flex items-center justify-center gap-2.5 text-xs font-bold text-[#172033] cursor-pointer"
+                className="w-full py-2.5 px-4 rounded-xl bg-white dark:bg-[#09090B] hover:bg-[#FEFCE8] dark:hover:bg-zinc-900 border border-[#E9EAF2] dark:border-white/[0.1] hover:border-[#FACC15]/60 shadow-xs transition-all flex items-center justify-center gap-2.5 text-xs font-bold text-[#172033] dark:text-white cursor-pointer"
               >
                 <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
@@ -406,71 +439,71 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
 
               {/* Divider */}
               <div className="relative my-4 flex items-center justify-center">
-                <div className="border-t border-[#E9EAF2] w-full" />
-                <span className="bg-white px-2.5 text-[10px] font-semibold text-[#737B91] uppercase tracking-wider shrink-0">
+                <div className="border-t border-[#E9EAF2] dark:border-white/[0.08] w-full" />
+                <span className="bg-white dark:bg-[#0F0F13] px-3 text-[10px] font-bold text-[#737B91] dark:text-zinc-500 uppercase tracking-wider shrink-0">
                   or continue with credentials
                 </span>
-                <div className="border-t border-[#E9EAF2] w-full" />
+                <div className="border-t border-[#E9EAF2] dark:border-white/[0.08] w-full" />
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-3">
+              <form onSubmit={handleSubmit} className="space-y-3.5">
                 {mode === 'signup' && (
                   <div>
-                    <label className="block text-[11px] font-bold text-[#172033] mb-1">
+                    <label className="block text-[11px] font-bold text-[#172033] dark:text-zinc-200 mb-1.5">
                       Full Name *
                     </label>
                     <div className="relative">
-                      <User className="w-3.5 h-3.5 text-[#737B91] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <User className="w-3.5 h-3.5 text-[#737B91] dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         required
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Enter your full name"
-                        className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-[#E9EAF2] text-xs text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#5665F5]"
+                        className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[#FAFAFA] dark:bg-[#09090B] border border-[#E9EAF2] dark:border-white/[0.08] text-xs text-[#172033] dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#FACC15]/40 focus:border-[#FACC15] transition-all"
                       />
                     </div>
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-[11px] font-bold text-[#172033] mb-1">
+                  <label className="block text-[11px] font-bold text-[#172033] dark:text-zinc-200 mb-1.5">
                     {mode === 'login' ? 'Email or Admin Username *' : 'Email Address *'}
                   </label>
                   <div className="relative">
-                    <Mail className="w-3.5 h-3.5 text-[#737B91] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Mail className="w-3.5 h-3.5 text-[#737B91] dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type={mode === 'signup' ? 'email' : 'text'}
                       required
                       value={identifier}
                       onChange={(e) => setIdentifier(e.target.value)}
                       placeholder={mode === 'login' ? 'Email, superadmin, or team ID' : 'name@example.com'}
-                      className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-[#E9EAF2] text-xs text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#5665F5]"
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[#FAFAFA] dark:bg-[#09090B] border border-[#E9EAF2] dark:border-white/[0.08] text-xs text-[#172033] dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#FACC15]/40 focus:border-[#FACC15] transition-all"
                     />
                   </div>
                 </div>
 
                 {mode === 'signup' && (
                   <div>
-                    <label className="block text-[11px] font-bold text-[#172033] mb-1">
+                    <label className="block text-[11px] font-bold text-[#172033] dark:text-zinc-200 mb-1.5">
                       Company / Organization (Optional)
                     </label>
                     <div className="relative">
-                      <Building2 className="w-3.5 h-3.5 text-[#737B91] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <Building2 className="w-3.5 h-3.5 text-[#737B91] dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         value={company}
                         onChange={(e) => setCompany(e.target.value)}
                         placeholder="e.g. Acme Tech Pvt Ltd"
-                        className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-[#E9EAF2] text-xs text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#5665F5]"
+                        className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-[#FAFAFA] dark:bg-[#09090B] border border-[#E9EAF2] dark:border-white/[0.08] text-xs text-[#172033] dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#FACC15]/40 focus:border-[#FACC15] transition-all"
                       />
                     </div>
                   </div>
                 )}
 
                 <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-[11px] font-bold text-[#172033]">
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-[11px] font-bold text-[#172033] dark:text-zinc-200">
                       Password *
                     </label>
                     {mode === 'login' && (
@@ -480,26 +513,26 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
                           setMode('forgot');
                           setError('');
                         }}
-                        className="text-[10px] font-semibold text-[#5665F5] hover:underline cursor-pointer"
+                        className="text-[10px] font-bold text-[#CA8A04] dark:text-[#FACC15] hover:underline cursor-pointer"
                       >
                         Forgot Password?
                       </button>
                     )}
                   </div>
                   <div className="relative">
-                    <Lock className="w-3.5 h-3.5 text-[#737B91] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Lock className="w-3.5 h-3.5 text-[#737B91] dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type={showPassword ? 'text' : 'password'}
                       required
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full pl-9 pr-10 py-2 rounded-xl border border-[#E9EAF2] text-xs text-[#172033] focus:outline-none focus:ring-2 focus:ring-[#5665F5]"
+                      className="w-full pl-9 pr-10 py-2.5 rounded-xl bg-[#FAFAFA] dark:bg-[#09090B] border border-[#E9EAF2] dark:border-white/[0.08] text-xs text-[#172033] dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#FACC15]/40 focus:border-[#FACC15] transition-all"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#737B91] hover:text-[#172033] cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#737B91] dark:text-zinc-500 hover:text-[#172033] dark:hover:text-white cursor-pointer"
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                     >
                       {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -508,12 +541,12 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
                 </div>
 
                 {mode === 'login' && (
-                  <label className="flex items-center gap-2 text-[11px] text-[#737B91] cursor-pointer select-none">
+                  <label className="flex items-center gap-2 text-[11px] text-[#737B91] dark:text-zinc-400 cursor-pointer select-none pt-0.5">
                     <input
                       type="checkbox"
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
-                      className="rounded border-[#E9EAF2] text-[#5665F5] focus:ring-[#5665F5]"
+                      className="w-3.5 h-3.5 rounded border-[#E9EAF2] dark:border-zinc-700 accent-[#EAB308] dark:accent-[#FACC15]"
                     />
                     <span>Keep me signed in on this device</span>
                   </label>
@@ -521,7 +554,7 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
 
                 <button
                   type="submit"
-                  className="w-full py-2.5 bg-gradient-to-r from-[#5665F5] to-[#7C66F5] hover:from-[#4351E8] hover:to-[#6D5DF5] text-white font-bold text-xs rounded-xl shadow-lg shadow-[#5665F5]/25 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full py-2.5 bg-gradient-to-r from-[#FACC15] via-[#EAB308] to-[#FACC15] hover:brightness-105 active:scale-[0.99] text-[#09090B] font-extrabold text-xs rounded-xl shadow-[0_8px_28px_-4px_rgba(250,204,21,0.45)] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <span>{mode === 'login' ? 'Sign In' : 'Create Free Account'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -555,7 +588,7 @@ export default function LoginPage({ initialMode = 'login' }: LoginPageProps) {
               </div>
               <div>
                 <h3 className="text-base font-extrabold text-[#172033]">Sign in with Google</h3>
-                <p className="text-[11px] text-[#737B91]">Continue to NEXTZOVA</p>
+                <p className="text-[11px] text-[#737B91]">Continue to ZeroWatts</p>
               </div>
             </div>
 

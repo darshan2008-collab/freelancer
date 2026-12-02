@@ -17,7 +17,8 @@ import {
   LiveUserSession,
   AdminAccount,
   TeamMember,
-  TeamTask
+  TeamTask,
+  PreviousProject
 } from '@/types';
 import {
   INITIAL_USERS,
@@ -34,6 +35,7 @@ import {
   INITIAL_LIVE_USERS,
   INITIAL_TEAM_MEMBERS,
   INITIAL_TEAM_TASKS,
+  INITIAL_PREVIOUS_PROJECTS,
   SUPER_ADMIN_CREDENTIALS
 } from '@/data/mockData';
 
@@ -98,6 +100,12 @@ interface AppContextType {
   updateTeamTask: (taskId: string, updates: Partial<TeamTask>) => void;
   deleteTeamTask: (taskId: string) => void;
 
+  // Previous Done Projects (Super Admin Managed -> Shown on Main Page)
+  previousProjects: PreviousProject[];
+  addPreviousProject: (proj: Omit<PreviousProject, 'id'>) => PreviousProject;
+  updatePreviousProject: (id: string, updates: Partial<PreviousProject>) => void;
+  deletePreviousProject: (id: string) => void;
+
   // Actions
   createProject: (projectData: Omit<Project, 'id' | 'createdAt' | 'proposalsCount' | 'status'>) => Project;
   updateProject: (projectId: string, updates: Partial<Project>) => void;
@@ -113,6 +121,10 @@ interface AppContextType {
   markNotificationAsRead: (id: string) => void;
   markAllNotificationsAsRead: () => void;
   unreadNotificationsCount: number;
+
+  // Theme (Light: Yellow & White | Dark: Black & Yellow)
+  theme: 'light' | 'dark';
+  toggleTheme: () => void;
 }
 
 const DEFAULT_GUEST_USER: User = {
@@ -141,6 +153,31 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [users, setUsers] = useState<User[]>(INITIAL_USERS);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      const saved = localStorage.getItem('nextzova_theme');
+      if (saved === 'dark' || saved === 'light') return saved;
+    } catch {
+      // ignore
+    }
+    return 'dark';
+  });
+
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === 'light' ? 'dark' : 'light';
+      try {
+        localStorage.setItem('nextzova_theme', next);
+      } catch {
+        // ignore
+      }
+      if (typeof document !== 'undefined') {
+        document.documentElement.classList.toggle('dark', next === 'dark');
+        document.documentElement.style.colorScheme = next;
+      }
+      return next;
+    });
+  };
   const [currentUser, setCurrentUserState] = useState<User>(() => {
     try {
       const saved = localStorage.getItem('devsphere_current_user');
@@ -263,8 +300,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const saved = localStorage.getItem('devsphere_site_content');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed.studioName === 'DevSphere' || parsed.studioName === 'NEXTERA') {
-          parsed.studioName = 'NEXTZOVA';
+        if (parsed.studioName === 'DevSphere' || parsed.studioName === 'NEXTERA' || parsed.studioName === 'NEXTZOVA') {
+          parsed.studioName = 'ZeroWatts';
           parsed.studioTagline = 'Technologies';
         }
         return { ...DEFAULT_SITE_CONTENT, ...parsed };
@@ -1245,6 +1282,57 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const unreadNotificationsCount = notifications.filter(n => !n.read).length;
 
+  // Previous Done Projects (Super Admin Managed -> Shown on Main Page)
+  const [previousProjects, setPreviousProjects] = useState<PreviousProject[]>(() => {
+    try {
+      const saved = localStorage.getItem('nextzova_previous_projects');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return INITIAL_PREVIOUS_PROJECTS;
+  });
+
+  const savePreviousProjects = (list: PreviousProject[]) => {
+    setPreviousProjects(list);
+    try {
+      localStorage.setItem('nextzova_previous_projects', JSON.stringify(list));
+    } catch {
+      // ignore
+    }
+  };
+
+  const addPreviousProject = (projData: Omit<PreviousProject, 'id'>): PreviousProject => {
+    const rawUrl = projData.url.trim();
+    const normalizedUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+    const newProj: PreviousProject = {
+      ...projData,
+      url: normalizedUrl,
+      id: `prev-${Date.now()}`,
+      createdAt: 'Just now',
+    };
+    savePreviousProjects([newProj, ...previousProjects]);
+    return newProj;
+  };
+
+  const updatePreviousProject = (id: string, updates: Partial<PreviousProject>) => {
+    const nextUpdates = { ...updates };
+    if (nextUpdates.url) {
+      const rawUrl = nextUpdates.url.trim();
+      nextUpdates.url = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+    }
+    savePreviousProjects(
+      previousProjects.map((p) => (p.id === id ? { ...p, ...nextUpdates } : p))
+    );
+  };
+
+  const deletePreviousProject = (id: string) => {
+    savePreviousProjects(previousProjects.filter((p) => p.id !== id));
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -1276,6 +1364,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         createTeamTask,
         updateTeamTask,
         deleteTeamTask,
+        previousProjects,
+        addPreviousProject,
+        updatePreviousProject,
+        deletePreviousProject,
         siteContent,
         updateSiteContent,
         liveUsers,
@@ -1308,7 +1400,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         deleteReview,
         markNotificationAsRead,
         markAllNotificationsAsRead,
-        unreadNotificationsCount
+        unreadNotificationsCount,
+        theme,
+        toggleTheme
       }}
     >
       {children}

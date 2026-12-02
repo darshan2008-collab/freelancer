@@ -83,16 +83,18 @@ export default function Slide7Testimonials() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <ScrollReveal variant="fade-up" className="text-center max-w-3xl mx-auto mb-14">
-          <h2 className="text-3xl sm:text-5xl font-black text-[#0f172a] tracking-tight leading-[1.1]">
+          <h2 className="text-3xl sm:text-5xl font-black text-[#0f172a] dark:text-white tracking-tight leading-[1.1]">
             100% Verified{' '}
-            <span className="bg-gradient-to-r from-[#5665F5] via-[#7C66F5] to-[#06B6D4] bg-clip-text text-transparent">
+            <span className="heading-gradient-shimmer bg-gradient-to-r from-[#CA8A04] via-[#FACC15] to-[#CA8A04] dark:from-[#FACC15] dark:via-[#FEF08A] dark:to-[#EAB308] bg-clip-text text-transparent">
               Client Reviews
             </span>
           </h2>
-          <div className="mt-3 flex items-center justify-center gap-2">
-            <span className="h-1 w-16 rounded-full bg-gradient-to-r from-[#5665F5] to-[#8B5CF6]" />
-            <span className="h-1 w-4 rounded-full bg-[#06B6D4]/60" />
-            <span className="h-1 w-1.5 rounded-full bg-[#5665F5]/40" />
+          <div className="mt-3.5 flex items-center justify-center gap-2.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#FACC15]/60 animate-pulse" />
+            <div className="zw-heading-track">
+              <div className="zw-heading-beam" />
+            </div>
+            <span className="h-1.5 w-1.5 rounded-full bg-[#FACC15]/60 animate-pulse" />
           </div>
           <p className="text-sm sm:text-base text-[#475569] font-medium mt-3.5 max-w-2xl mx-auto leading-relaxed">
             Real feedback submitted directly by clients upon milestone completion. Zero fake testimonials.
@@ -211,17 +213,17 @@ export default function Slide7Testimonials() {
           </div>
         ) : (
           /* Empty Genuine State: Zero Fake Reviews */
-          <div className="max-w-3xl mx-auto bg-gradient-to-br from-[#F6F5FF] via-white to-slate-50 rounded-3xl p-8 sm:p-12 border-2 border-dashed border-[#5665F5]/30 text-center shadow-sm">
-            <div className="w-16 h-16 rounded-2xl bg-white border border-[#E9EAF2] shadow-md mx-auto flex items-center justify-center text-emerald-600 mb-4">
+          <div className="max-w-3xl mx-auto bg-gradient-to-br from-[#FEFCE8] via-white to-[#FEF9C3]/40 dark:from-zinc-900 dark:via-zinc-950 dark:to-zinc-900 rounded-3xl p-8 sm:p-12 border-2 border-dashed border-yellow-500/35 text-center shadow-sm">
+            <div className="w-16 h-16 rounded-2xl bg-white dark:bg-zinc-900 border border-[#E9EAF2] dark:border-zinc-800 shadow-md mx-auto flex items-center justify-center text-emerald-600 dark:text-yellow-400 mb-4">
               <ShieldCheck className="w-8 h-8" />
             </div>
 
-            <h3 className="text-xl sm:text-2xl font-extrabold text-[#172033] mb-2">
+            <h3 className="text-xl sm:text-2xl font-extrabold text-[#172033] dark:text-white mb-2">
               Authentic Reviews Only
             </h3>
 
-            <p className="text-sm text-[#737B91] max-w-lg mx-auto leading-relaxed mb-6">
-              All fake stock testimonials and placeholder portraits have been permanently removed. DevSphere strictly shows real reviews left by genuine clients upon project completion.
+            <p className="text-sm text-[#737B91] dark:text-zinc-400 max-w-lg mx-auto leading-relaxed mb-6">
+              All fake stock testimonials and placeholder portraits have been permanently removed. ZeroWatts strictly shows real reviews left by genuine clients upon project completion.
             </p>
 
             <button

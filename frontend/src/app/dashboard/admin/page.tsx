@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '@/context/AppContext';
-import { TeamMember, ServiceCategory, TeamTask, Project } from '@/types';
+import { TeamMember, ServiceCategory, TeamTask, Project, PreviousProject } from '@/types';
 import PhotoCropModal from '@/components/common/PhotoCropModal';
 import {
   ShieldCheck,
@@ -97,11 +97,15 @@ export default function AdminDashboard() {
     createTeamTask,
     updateTeamTask,
     deleteTeamTask,
+    previousProjects,
+    addPreviousProject,
+    updatePreviousProject,
+    deletePreviousProject,
     logoutUser,
   } = useApp();
 
   const [activeTab, setActiveTab] = useState<
-    'orders' | 'tasks' | 'services' | 'team' | 'cms' | 'live-users' | 'analytics'
+    'orders' | 'tasks' | 'services' | 'team' | 'previous-projects' | 'cms' | 'live-users' | 'analytics'
   >('orders');
   const [isTabMenuOpen, setIsTabMenuOpen] = useState(false);
   const [actionNotice, setActionNotice] = useState('');
@@ -149,6 +153,17 @@ export default function AdminDashboard() {
     gradient: 'from-[#5665F5] to-[#7C66F5]',
   });
 
+  // Previous Done Projects Modal State
+  const [isPrevProjModalOpen, setIsPrevProjModalOpen] = useState(false);
+  const [editingPrevProjId, setEditingPrevProjId] = useState<string | null>(null);
+  const [prevProjForm, setPrevProjForm] = useState({
+    title: '',
+    url: '',
+    category: 'Business Website',
+    description: '',
+    customImage: '',
+  });
+
   // New Task Form State
   const [taskForm, setTaskForm] = useState({
     title: '',
@@ -170,8 +185,8 @@ export default function AdminDashboard() {
   const [cmsStat2, setCmsStat2] = useState(siteContent.completedProjects);
   const [cmsStat3, setCmsStat3] = useState(siteContent.activeClients);
   const [cmsStat4, setCmsStat4] = useState(siteContent.techCategories);
-  const [cmsContactEmail, setCmsContactEmail] = useState(siteContent.contactEmail || 'studio@devsphere.studio');
-  const [cmsContactPhone, setCmsContactPhone] = useState(siteContent.contactPhone || '+91 98765 43210');
+  const [cmsContactEmail, setCmsContactEmail] = useState(siteContent.contactEmail || 'zerowatts26@gmail.com');
+  const [cmsContactPhone, setCmsContactPhone] = useState(siteContent.contactPhone || '+91 93614 19837');
   const [cmsSaved, setCmsSaved] = useState(false);
 
   const showNotice = (msg: string) => {
@@ -430,6 +445,76 @@ export default function AdminDashboard() {
     setIsServiceModalOpen(true);
   };
 
+  // Previous Done Projects CRUD Handlers
+  const handleOpenAddPrevProj = () => {
+    setEditingPrevProjId(null);
+    setPrevProjForm({
+      title: '',
+      url: '',
+      category: 'Business Website',
+      description: '',
+      customImage: '',
+    });
+    setIsPrevProjModalOpen(true);
+  };
+
+  const handleOpenEditPrevProj = (proj: PreviousProject) => {
+    setEditingPrevProjId(proj.id);
+    setPrevProjForm({
+      title: proj.title,
+      url: proj.url,
+      category: proj.category || 'Business Website',
+      description: proj.description || '',
+      customImage: proj.customImage || '',
+    });
+    setIsPrevProjModalOpen(true);
+  };
+
+  const handlePrevProjImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      compressAndReadImage(file, (dataUrl) => {
+        setPrevProjForm((prev) => ({ ...prev, customImage: dataUrl }));
+      });
+    }
+    e.target.value = '';
+  };
+
+  const handleSavePrevProj = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!prevProjForm.title.trim() || !prevProjForm.url.trim()) {
+      alert('Please enter both Project Name and Website URL.');
+      return;
+    }
+    if (editingPrevProjId) {
+      updatePreviousProject(editingPrevProjId, {
+        title: prevProjForm.title.trim(),
+        url: prevProjForm.url.trim(),
+        category: prevProjForm.category.trim() || 'Business Website',
+        description: prevProjForm.description.trim(),
+        customImage: prevProjForm.customImage,
+      });
+      showNotice(`Previous project "${prevProjForm.title}" updated & live on main page!`);
+    } else {
+      addPreviousProject({
+        title: prevProjForm.title.trim(),
+        url: prevProjForm.url.trim(),
+        category: prevProjForm.category.trim() || 'Business Website',
+        description: prevProjForm.description.trim(),
+        customImage: prevProjForm.customImage,
+      });
+      showNotice(`Website "${prevProjForm.title}" added to Previous Done Projects on main page!`);
+    }
+    setIsPrevProjModalOpen(false);
+  };
+
+  const handleDeletePrevProj = (id: string, title: string) => {
+    if (confirm(`Remove "${title}" from Previous Done Projects?`)) {
+      deletePreviousProject(id);
+      showNotice(`Removed "${title}" from Previous Done Projects.`);
+    }
+  };
+
   const handleOpenEditService = (cat: ServiceCategory) => {
     setEditingServiceId(cat.id);
     setServiceForm({
@@ -590,6 +675,7 @@ export default function AdminDashboard() {
             { id: 'tasks', label: 'Assign Team Tasks', icon: ClipboardList, count: teamTasks.length },
             { id: 'services', label: 'Service Cards', icon: Layers, count: categories.length },
             { id: 'team', label: 'Team Members & Logins', icon: Users, count: teamMembers.length },
+            { id: 'previous-projects', label: 'Previous Done Projects', icon: Globe, count: previousProjects.length },
             { id: 'cms', label: 'Website Customization', icon: Edit3 },
             { id: 'live-users', label: 'Live Users', icon: Activity, count: liveUsers.length },
             { id: 'analytics', label: 'Super Admin & Analytics', icon: BarChart3 },
@@ -1319,6 +1405,100 @@ export default function AdminDashboard() {
           </div>
         )}
 
+        {/* 4B. PREVIOUS DONE PROJECTS TAB (Live Website Front-Page Showcase) */}
+        {activeTab === 'previous-projects' && (
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E9EAF2] shadow-sm space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E9EAF2]">
+              <div>
+                <h2 className="text-lg font-bold text-[#172033] flex items-center gap-2">
+                  <Globe className="w-5 h-5 text-[#5665F5]" />
+                  <span>Previous Done Projects (Website Showcase)</span>
+                  <span className="text-xs bg-[#5665F5] text-white font-bold px-2.5 py-0.5 rounded-full">
+                    {previousProjects.length} Live
+                  </span>
+                </h2>
+                <p className="text-xs text-[#737B91] mt-0.5">
+                  Paste any delivered website link here — its front page preview automatically appears in the &ldquo;Previous Done Projects&rdquo; section on the main website.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleOpenAddPrevProj}
+                className="px-4 py-2.5 bg-[#5665F5] hover:bg-[#4351E8] text-white text-xs font-bold rounded-xl shadow-md shadow-[#5665F5]/25 flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add Website Link</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {previousProjects.map((proj) => {
+                const normalizedUrl = /^https?:\/\//i.test(proj.url) ? proj.url : `https://${proj.url}`;
+                const previewImg =
+                  proj.customImage ||
+                  `https://s0.wp.com/mshots/v1/${encodeURIComponent(normalizedUrl)}?w=1000`;
+
+                return (
+                  <div
+                    key={proj.id}
+                    className="bg-white rounded-3xl border border-[#E9EAF2] p-4 shadow-xs hover:shadow-lg transition-all flex flex-col justify-between space-y-4"
+                  >
+                    <div className="space-y-3">
+                      <div className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden bg-[#F6F5FF] border border-[#E9EAF2]">
+                        <img
+                          src={previewImg}
+                          alt={proj.title}
+                          className="w-full h-full object-cover object-top"
+                        />
+                        <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-white/95 border border-[#E9EAF2] text-[10px] font-bold text-[#5665F5] shadow-xs">
+                          {proj.category}
+                        </span>
+                      </div>
+
+                      <div>
+                        <h3 className="font-bold text-base text-[#172033]">{proj.title}</h3>
+                        <a
+                          href={normalizedUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-xs font-mono text-[#5665F5] hover:underline flex items-center gap-1 mt-0.5 truncate"
+                        >
+                          <ExternalLink className="w-3 h-3 shrink-0" />
+                          <span className="truncate">{normalizedUrl}</span>
+                        </a>
+                        {proj.description && (
+                          <p className="text-xs text-[#737B91] line-clamp-2 mt-1.5 leading-relaxed">
+                            {proj.description}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-[#E9EAF2] flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEditPrevProj(proj)}
+                        className="px-3.5 py-1.5 rounded-xl bg-[#F6F5FF] hover:bg-[#5665F5] text-[#5665F5] hover:text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                        <span>Edit Link &amp; Info</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeletePrevProj(proj.id, proj.title)}
+                        className="p-1.5 rounded-xl text-rose-500 hover:bg-rose-50 border border-rose-200 cursor-pointer"
+                        title="Delete project"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* 5. WEBSITE CUSTOMIZATION CMS TAB */}
         {activeTab === 'cms' && (
           <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E9EAF2] shadow-sm space-y-6">
@@ -2001,6 +2181,136 @@ export default function AdminDashboard() {
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>{editingServiceId ? 'Update Card' : 'Publish Card'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Previous Done Project Add / Edit Modal */}
+      {isPrevProjModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-[#E9EAF2] space-y-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E9EAF2]">
+              <h3 className="text-lg font-bold text-[#172033]">
+                {editingPrevProjId ? 'Edit Delivered Website Project' : 'Add Delivered Website Project'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setIsPrevProjModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-[#F6F5FF] hover:bg-gray-200 flex items-center justify-center text-[#737B91] cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleSavePrevProj} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-[#172033] mb-1">Project / Client Name *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Friends Mobile, Karur Artist, Vinayaga Tiles"
+                  value={prevProjForm.title}
+                  onChange={(e) => setPrevProjForm({ ...prevProjForm, title: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9EAF2] text-xs text-[#172033] focus:ring-2 focus:ring-[#5665F5] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#172033] mb-1">Website URL (Front Page Link) *</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. https://friendsmobile.co.in"
+                  value={prevProjForm.url}
+                  onChange={(e) => setPrevProjForm({ ...prevProjForm, url: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9EAF2] text-xs font-mono text-[#5665F5] focus:ring-2 focus:ring-[#5665F5] focus:outline-none"
+                />
+                <p className="text-[10px] text-[#737B91] mt-1">
+                  Enter the website link — the front page preview will automatically show on the main website.
+                </p>
+              </div>
+
+              {prevProjForm.url.trim() && (
+                <div>
+                  <label className="block text-xs font-bold text-[#172033] mb-1.5">Front-Page Preview</label>
+                  <div className="w-full aspect-[16/10] rounded-2xl overflow-hidden bg-[#F6F5FF] border border-[#E9EAF2]">
+                    <img
+                      src={
+                        prevProjForm.customImage ||
+                        `https://s0.wp.com/mshots/v1/${encodeURIComponent(
+                          /^https?:\/\//i.test(prevProjForm.url.trim())
+                            ? prevProjForm.url.trim()
+                            : `https://${prevProjForm.url.trim()}`
+                        )}?w=1000`
+                      }
+                      alt="Website Front Page Preview"
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-bold text-[#172033] mb-1">Category</label>
+                <input
+                  type="text"
+                  placeholder="e.g. E-Commerce, Creative Portfolio, Business Website"
+                  value={prevProjForm.category}
+                  onChange={(e) => setPrevProjForm({ ...prevProjForm, category: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9EAF2] text-xs text-[#172033] focus:ring-2 focus:ring-[#5665F5] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#172033] mb-1">Short Description</label>
+                <textarea
+                  rows={2}
+                  placeholder="Briefly describe what was built for this client..."
+                  value={prevProjForm.description}
+                  onChange={(e) => setPrevProjForm({ ...prevProjForm, description: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9EAF2] text-xs text-[#172033] focus:ring-2 focus:ring-[#5665F5] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#172033] mb-1">
+                  Optional Custom Front-Page Image (Leave empty for auto website preview)
+                </label>
+                <div className="flex items-center gap-2">
+                  <label className="px-3.5 py-2 rounded-xl bg-[#F6F5FF] hover:bg-[#EDE9FE] text-[#5665F5] text-xs font-bold border border-[#5665F5]/20 cursor-pointer flex items-center gap-1.5">
+                    <UploadCloud className="w-4 h-4" />
+                    <span>{prevProjForm.customImage ? 'Replace Image' : 'Upload Screenshot'}</span>
+                    <input type="file" accept="image/*" className="hidden" onChange={handlePrevProjImageUpload} />
+                  </label>
+                  {prevProjForm.customImage && (
+                    <button
+                      type="button"
+                      onClick={() => setPrevProjForm((prev) => ({ ...prev, customImage: '' }))}
+                      className="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold border border-rose-200 cursor-pointer"
+                    >
+                      Use Auto Preview
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-[#E9EAF2] flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setIsPrevProjModalOpen(false)}
+                  className="px-4 py-2 rounded-xl border border-[#E9EAF2] text-xs font-semibold text-[#737B91] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-[#5665F5] hover:bg-[#4351E8] text-white text-xs font-bold shadow-md shadow-[#5665F5]/25 flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5" />
+                  <span>{editingPrevProjId ? 'Update Project' : 'Publish to Main Page'}</span>
                 </button>
               </div>
             </form>

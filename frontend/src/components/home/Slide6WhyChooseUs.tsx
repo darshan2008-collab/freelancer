@@ -67,16 +67,18 @@ export default function Slide6WhyChooseUs() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <ScrollReveal variant="fade-up" className="text-center max-w-3xl mx-auto mb-16">
-          <h2 className="text-3xl sm:text-5xl font-black text-[#0f172a] tracking-tight leading-[1.1]">
+          <h2 className="text-3xl sm:text-5xl font-black text-[#0f172a] dark:text-white tracking-tight leading-[1.1]">
             Why Clients Trust{' '}
-            <span className="bg-gradient-to-r from-[#5665F5] via-[#7C66F5] to-[#06B6D4] bg-clip-text text-transparent">
+            <span className="heading-gradient-shimmer bg-gradient-to-r from-[#CA8A04] via-[#FACC15] to-[#CA8A04] dark:from-[#FACC15] dark:via-[#FEF08A] dark:to-[#EAB308] bg-clip-text text-transparent">
               Our Core Team
             </span>
           </h2>
-          <div className="mt-3 flex items-center justify-center gap-2">
-            <span className="h-1 w-16 rounded-full bg-gradient-to-r from-[#5665F5] to-[#8B5CF6]" />
-            <span className="h-1 w-4 rounded-full bg-[#06B6D4]/60" />
-            <span className="h-1 w-1.5 rounded-full bg-[#5665F5]/40" />
+          <div className="mt-3.5 flex items-center justify-center gap-2.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#FACC15]/60 animate-pulse" />
+            <div className="zw-heading-track">
+              <div className="zw-heading-beam" />
+            </div>
+            <span className="h-1.5 w-1.5 rounded-full bg-[#FACC15]/60 animate-pulse" />
           </div>
           <p className="text-sm sm:text-base text-[#475569] font-medium mt-3.5 max-w-2xl mx-auto leading-relaxed">
             Built as a tightly integrated Hardware, Software & Video Editing studio focused entirely on delivering your ideas reliably.

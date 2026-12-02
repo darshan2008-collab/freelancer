@@ -17,7 +17,9 @@ import {
   PlusCircle,
   LogOut,
   CreditCard,
-  MessageSquare
+  MessageSquare,
+  Sun,
+  Moon
 } from 'lucide-react';
 
 export default function Navbar() {
@@ -31,7 +33,9 @@ export default function Navbar() {
     markNotificationAsRead,
     markAllNotificationsAsRead,
     openAuthModal,
-    logoutUser
+    logoutUser,
+    theme,
+    toggleTheme
   } = useApp();
 
   const isLoggedIn = Boolean(currentUser?.id) && currentUser.id !== 'guest-client';
@@ -55,31 +59,20 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="w-full bg-white/80 backdrop-blur-xl border-b border-[#E9EAF2]/80 shadow-[0_6px_30px_rgba(86,101,245,0.06)] transition-all relative z-40">
+    <nav className="w-full bg-white/85 dark:bg-[#09090B]/90 backdrop-blur-xl border-b border-[#E9EAF2] dark:border-zinc-800 shadow-[0_6px_30px_rgba(234,179,8,0.08)] transition-all relative z-40">
       {/* Subtle Top Gradient Accent Line */}
-      <div className="h-[2.5px] w-full bg-gradient-to-r from-[#5665F5] via-[#8B5CF6] to-[#06B6D4]" />
+      <div className="h-[2.5px] w-full bg-gradient-to-r from-[#CA8A04] via-[#FACC15] to-[#EAB308]" />
 
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-[68px] gap-2 sm:gap-4">
           
           {/* 1. Brand Logo */}
-          <Link href="/" className="flex items-center gap-2 sm:gap-3 shrink-0 whitespace-nowrap group">
-            <div className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#5665F5] via-[#6D5DF5] to-[#8B5CF6] flex items-center justify-center text-white shadow-lg shadow-[#5665F5]/30 ring-2 ring-white group-hover:scale-105 group-hover:rotate-3 transition-all duration-300">
-              <Code2 className="w-4 h-4 sm:w-5 sm:h-5" />
-            </div>
-            <div className="flex flex-col">
-              <div className="flex items-center gap-1.5 leading-none">
-                <span className="font-black text-base sm:text-lg text-[#0f172a] tracking-tight group-hover:text-[#5665F5] transition-colors">
-                  {siteContent?.studioName || 'NEXTZOVA'}
-                </span>
-                <span className="hidden xs:inline-block sm:inline-block text-[8px] sm:text-[9px] bg-gradient-to-r from-[#5665F5]/15 to-[#06B6D4]/15 text-[#5665F5] font-extrabold px-1.5 sm:px-2 py-0.5 rounded-full border border-[#5665F5]/20 uppercase tracking-wider whitespace-nowrap">
-                  STUDIO
-                </span>
-              </div>
-              <span className="hidden sm:block text-[9px] text-[#737B91] tracking-widest uppercase font-bold leading-none mt-1">
-                {siteContent?.studioTagline || 'Technologies'}
-              </span>
-            </div>
+          <Link href="/" className="flex items-center shrink-0 whitespace-nowrap group">
+            <img
+              src="/zerowatts-logo.jpg"
+              alt={siteContent?.studioName || 'ZeroWatts'}
+              className="h-9 sm:h-11 w-auto object-contain rounded-xl bg-black p-0.5 shadow-md shadow-black/20 group-hover:scale-[1.02] transition-transform duration-300"
+            />
           </Link>
 
           {/* 2. Centered Pill Navigation Dock (xl and up) */}
@@ -104,6 +97,16 @@ export default function Navbar() {
 
           {/* 3. Right Action Area */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 whitespace-nowrap">
+            {/* Light (Yellow & White) / Dark (Black & Yellow) Theme Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? 'Switch to Light Mode (Yellow & White)' : 'Switch to Dark Mode (Black & Yellow)'}
+              aria-label="Toggle Light/Dark Theme"
+              className="w-9 h-9 rounded-xl border border-[#E9EAF2] dark:border-zinc-800 bg-white/90 dark:bg-zinc-900 hover:border-yellow-500 text-amber-600 dark:text-yellow-400 flex items-center justify-center transition-all cursor-pointer shadow-2xs"
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
             
             {/* Notifications Bell */}
             <div className="relative">
@@ -204,9 +207,9 @@ export default function Navbar() {
                     setUserDropdownOpen(!userDropdownOpen);
                     setNotificationsOpen(false);
                   }}
-                  className="flex items-center gap-2 p-1 pl-1.5 pr-2 rounded-xl hover:bg-[#F6F5FF] border border-[#E9EAF2] transition-all cursor-pointer"
+                  className="flex items-center gap-2 p-1 pl-1.5 pr-2 rounded-xl bg-white dark:bg-zinc-900 hover:bg-[#FEFCE8] dark:hover:bg-zinc-800 border border-[#E9EAF2] dark:border-zinc-800 transition-all cursor-pointer"
                 >
-                  <div className="relative w-7 h-7 rounded-lg overflow-hidden bg-gradient-to-br from-[#5665F5] to-[#8B5CF6] shrink-0 ring-1 ring-[#5665F5]/30 flex items-center justify-center text-white text-[11px] font-bold">
+                  <div className="relative w-7 h-7 rounded-lg overflow-hidden bg-gradient-to-br from-[#FACC15] to-[#EAB308] shrink-0 ring-1 ring-yellow-500/40 flex items-center justify-center text-[#09090B] text-[11px] font-black">
                     {currentUser.avatar ? (
                       <Image
                         src={currentUser.avatar}
@@ -257,7 +260,7 @@ export default function Navbar() {
                         onClick={() => setUserDropdownOpen(false)}
                         className="flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#172033] hover:bg-[#F6F5FF] hover:text-[#5665F5] rounded-xl transition-colors"
                       >
-                        <MessageSquare className="w-4 h-4 text-[#A78BFA]" />
+                        <MessageSquare className="w-4 h-4 text-[#CA8A04] dark:text-[#FACC15]" />
                         <span>Messages & Chat</span>
                       </Link>
                     </div>
@@ -300,7 +303,7 @@ export default function Navbar() {
 
                 <Link
                   href="/signup"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#5665F5] via-[#6D5DF5] to-[#8B5CF6] hover:opacity-95 text-white text-xs font-bold shadow-md shadow-[#5665F5]/30 hover:shadow-lg hover:-translate-y-0.5 transition-all shrink-0"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#FACC15] via-[#EAB308] to-[#CA8A04] hover:opacity-95 text-[#09090B] text-xs font-extrabold shadow-md shadow-yellow-500/25 hover:shadow-lg hover:-translate-y-0.5 transition-all shrink-0"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Get Started</span>

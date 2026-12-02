@@ -7,6 +7,7 @@ import Slide2ExploreServices from '@/components/home/Slide2ExploreServices';
 import Slide4HowItWorks from '@/components/home/Slide4HowItWorks';
 import Slide6WhyChooseUs from '@/components/home/Slide6WhyChooseUs';
 import Slide7Testimonials from '@/components/home/Slide7Testimonials';
+import PreviousDoneProjects from '@/components/home/PreviousDoneProjects';
 import Slide8FinalCTA from '@/components/home/Slide8FinalCTA';
 import Footer from '@/components/layout/Footer';
 
@@ -30,6 +31,9 @@ export default function HomePage() {
 
       {/* 3. Slide 7 – Testimonials */}
       <Slide7Testimonials />
+
+      {/* Previous Done Projects (Super Admin Managed) */}
+      <PreviousDoneProjects />
 
       {/* 3. Slide 8 – Final CTA */}
       <Slide8FinalCTA />

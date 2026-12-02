@@ -1,4 +1,4 @@
-import { User, ServiceCategory, Project, ProjectApplication, Contract, Conversation, Message, Review, Transaction, Notification, PortfolioItem, SiteContent, LiveUserSession, AdminAccount, TeamMember, TeamTask } from '@/types';
+import { User, ServiceCategory, Project, ProjectApplication, Contract, Conversation, Message, Review, Transaction, Notification, PortfolioItem, SiteContent, LiveUserSession, AdminAccount, TeamMember, TeamTask, PreviousProject } from '@/types';
 
 export const SUPER_ADMIN_CREDENTIALS = {
   username: 'superadmin',
@@ -135,10 +135,10 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   activeClients: 'Dedicated Support',
   techCategories: '3 Core Pillars',
   platformFeePercent: 0,
-  studioName: 'NEXTZOVA',
+  studioName: 'ZeroWatts',
   studioTagline: 'Technologies',
-  contactEmail: 'studio@devsphere.studio',
-  contactPhone: '+91 98765 43210',
+  contactEmail: 'zerowatts26@gmail.com',
+  contactPhone: '+91 93614 19837',
 };
 
 export const INITIAL_ADMIN_ACCOUNTS: AdminAccount[] = [
@@ -263,3 +263,27 @@ export const INITIAL_REVIEWS: Review[] = [];
 export const INITIAL_NOTIFICATIONS: Notification[] = [];
 
 export const INITIAL_PORTFOLIO: PortfolioItem[] = [];
+
+export const INITIAL_PREVIOUS_PROJECTS: PreviousProject[] = [
+  {
+    id: 'prev-1',
+    title: 'Friends Mobile',
+    url: 'https://friendsmobile.co.in',
+    category: 'E-Commerce & Mobile Store',
+    description: 'Full-featured mobile retail & accessories storefront built with fast product browsing and mobile-first checkout.',
+  },
+  {
+    id: 'prev-2',
+    title: 'Karur Artist',
+    url: 'https://karurartist.com',
+    category: 'Creative Portfolio & Booking',
+    description: 'Custom showcase website highlighting artwork, studio services, and direct client inquiries.',
+  },
+  {
+    id: 'prev-3',
+    title: 'Vinayaga Tiles',
+    url: 'https://vinayagatiles.com',
+    category: 'Business & Product Catalog',
+    description: 'Modern tile & sanitaryware catalog website with clean product galleries and showroom contact integration.',
+  },
+];

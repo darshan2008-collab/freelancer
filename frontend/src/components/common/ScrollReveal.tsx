@@ -39,8 +39,8 @@ export default function ScrollReveal({
         }
       },
       {
-        threshold: Math.min(threshold, 0.04),
-        rootMargin: '0px 0px -12px 0px',
+        threshold: Math.min(threshold, 0.03),
+        rootMargin: '40px 0px -16px 0px',
       }
     );
 
@@ -48,11 +48,13 @@ export default function ScrollReveal({
     return () => observer.disconnect();
   }, [threshold]);
 
+  const clampedDelay = delay > 0 ? Math.min(delay, 240) : 0;
+
   return (
     <div
       ref={ref}
       className={`scroll-reveal scroll-reveal--${variant} ${isVisible ? 'is-visible' : ''} ${className}`}
-      style={delay > 0 ? { transitionDelay: `${delay}ms` } : undefined}
+      style={clampedDelay > 0 ? { transitionDelay: `${clampedDelay}ms` } : undefined}
     >
       {children}
     </div>

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZeroWatts — 3D Lightbulb Energy Animation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #0A0A0A;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #zerowatts-3d-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: #0A0A0A;
+      overflow: hidden;
+    }
+    #zerowatts-3d-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Drop this container into any webpage or embed this file via <iframe> -->
+  <div id="zerowatts-3d-stage" aria-label="ZeroWatts 3D Energy Lightbulb Animation"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    const container = document.getElementById('zerowatts-3d-stage');
+
+    function createGlowTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128;
+      c.height = 128;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 64);
+      g.addColorStop(0, 'rgba(255, 214, 10, 0.55)');
+      g.addColorStop(0.45, 'rgba(250, 204, 21, 0.16)');
+      g.addColorStop(1, 'rgba(250, 204, 21, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function initZeroWattsBulbScene(targetEl) {
+      const width = targetEl.clientWidth || window.innerWidth;
+      const height = targetEl.clientHeight || window.innerHeight;
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color('#0A0A0A');
+
+      const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+      camera.position.set(0, 0, 4.4);
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        powerPreference: 'high-performance',
+        alpha: false,
+      });
+      const isMobileViewport = width < 640;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileViewport ? 1.25 : 1.5));
+      renderer.setSize(width, height);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.92;
+      targetEl.appendChild(renderer.domElement);
+
+      // Lightweight additive radial glow sprite (replaces heavy multi-pass UnrealBloomPass for locked 60fps)
+      const glowSprite = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: createGlowTexture(),
+          color: '#FFD60A',
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      glowSprite.position.set(0, 0.25, -0.6);
+      glowSprite.scale.set(3.6, 3.6, 1);
+      scene.add(glowSprite);
+
+      // Lighting
+      const ambient = new THREE.AmbientLight('#FFFFFF', 0.35);
+      const keyLight = new THREE.PointLight('#FFD60A', 1.35, 25);
+      keyLight.position.set(2.5, 3, 4);
+      const fillLight = new THREE.PointLight('#FFFFFF', 0.75, 25);
+      fillLight.position.set(-3, -2, 3);
+      scene.add(ambient, keyLight, fillLight);
+
+      // Root showcase group
+      const showcaseGroup = new THREE.Group();
+      showcaseGroup.position.set(0, 0.15, 0);
+      scene.add(showcaseGroup);
+
+      // -----------------------------------------------------------
+      // 1. Procedural 3D Smiling Lightbulb Mascot
+      // -----------------------------------------------------------
+      const mascotGroup = new THREE.Group();
+      showcaseGroup.add(mascotGroup);
+
+      // Soft inner yellow aura
+      const haloMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(1.15, 24, 24),
+        new THREE.MeshBasicMaterial({
+          color: '#FFD60A',
+          transparent: true,
+          opacity: 0.05,
+          depthWrite: false,
+        })
+      );
+      haloMesh.position.set(0, 0.2, -0.1);
+      mascotGroup.add(haloMesh);
+
+      // Bulb main upper dome
+      const bulbMat = new THREE.MeshStandardMaterial({
+        color: '#FFD60A',
+        emissive: '#FFCC00',
+        emissiveIntensity: 0.25,
+        roughness: 0.18,
+        metalness: 0.08,
+      });
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.78, 32, 32), bulbMat);
+      dome.position.set(0, 0.22, 0);
+      mascotGroup.add(dome);
+
+      // Bulb tapered neck
+      const neckMat = new THREE.MeshStandardMaterial({
+        color: '#FFD60A',
+        emissive: '#FFCC00',
+        emissiveIntensity: 0.2,
+        roughness: 0.22,
+        metalness: 0.08,
+      });
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.36, 0.65, 28), neckMat);
+      neck.position.set(0, -0.38, 0);
+      mascotGroup.add(neck);
+
+      // Glowing filament crown
+      const filamentMat = new THREE.MeshStandardMaterial({
+        color: '#FFFBEB',
+        emissive: '#FFD60A',
+        emissiveIntensity: 2.2,
+        toneMapped: false,
+      });
+      const filament = new THREE.Mesh(
+        new THREE.TorusKnotGeometry(0.22, 0.032, 48, 8, 2, 3),
+        filamentMat
+      );
+      filament.position.set(0, 0.38, 0.15);
+      mascotGroup.add(filament);
+
+      // Expressive cartoon eyes
+      const eyesGroup = new THREE.Group();
+      eyesGroup.position.set(0, 0.28, 0.68);
+      mascotGroup.add(eyesGroup);
+
+      const scleraGeo = new THREE.SphereGeometry(0.13, 18, 18);
+      const scleraMat = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.2 });
+      const pupilGeo = new THREE.SphereGeometry(0.055, 14, 14);
+      const pupilMat = new THREE.MeshStandardMaterial({ color: '#0A0A0A', roughness: 0.2 });
+      const glintGeo = new THREE.SphereGeometry(0.018, 8, 8);
+      const glintMat = new THREE.MeshBasicMaterial({ color: '#FFFFFF' });
+
+      [-1, 1].forEach((side) => {
+        const sclera = new THREE.Mesh(scleraGeo, scleraMat);
+        sclera.position.set(side * 0.2, 0, 0);
+        sclera.scale.set(1, 1.28, 0.6);
+
+        const pupil = new THREE.Mesh(pupilGeo, pupilMat);
+        pupil.position.set(side * 0.18, -0.01, 0.08);
+
+        const glint = new THREE.Mesh(glintGeo, glintMat);
+        glint.position.set(side === -1 ? -0.16 : 0.2, 0.03, 0.125);
+
+        eyesGroup.add(sclera, pupil, glint);
+      });
+
+      // Cheerful smile
+      const darkMat = new THREE.MeshStandardMaterial({ color: '#0A0A0A', roughness: 0.35 });
+      const smileCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.24, 0.06, 0.72),
+        new THREE.Vector3(-0.12, -0.05, 0.77),
+        new THREE.Vector3(0, -0.08, 0.78),
+        new THREE.Vector3(0.12, -0.05, 0.77),
+        new THREE.Vector3(0.24, 0.06, 0.72),
+      ]);
+      mascotGroup.add(new THREE.Mesh(new THREE.TubeGeometry(smileCurve, 20, 0.028, 8, false), darkMat));
+
+      // Right arm + thumbs up glove
+      const gloveMat = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.3 });
+      const rightArmCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.68, -0.18, 0.05),
+        new THREE.Vector3(0.96, -0.16, 0.12),
+        new THREE.Vector3(1.12, 0.05, 0.16),
+      ]);
+      mascotGroup.add(new THREE.Mesh(new THREE.TubeGeometry(rightArmCurve, 16, 0.045, 8, false), darkMat));
+
+      const rightGlove = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 14), gloveMat);
+      rightGlove.position.set(1.14, 0.1, 0.17);
+      const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.042, 0.11, 6, 10), gloveMat);
+      thumb.position.set(1.15, 0.25, 0.17);
+      mascotGroup.add(rightGlove, thumb);
+
+      // Left arm on hip
+      const leftArmCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.68, -0.18, 0.05),
+        new THREE.Vector3(-0.96, -0.32, 0.08),
+        new THREE.Vector3(-0.62, -0.58, 0.14),
+      ]);
+      mascotGroup.add(new THREE.Mesh(new THREE.TubeGeometry(leftArmCurve, 16, 0.045, 8, false), darkMat));
+      const leftGlove = new THREE.Mesh(new THREE.SphereGeometry(0.095, 14, 14), gloveMat);
+      leftGlove.position.set(-0.6, -0.59, 0.15);
+      mascotGroup.add(leftGlove);
+
+      // Screw base
+      const baseRings = [
+        { y: -0.78, top: 0.37, bot: 0.35, h: 0.14, color: '#D4D4D8', metal: 0.7, rough: 0.25 },
+        { y: -0.94, top: 0.33, bot: 0.31, h: 0.14, color: '#A1A1AA', metal: 0.75, rough: 0.3 },
+        { y: -1.1, top: 0.29, bot: 0.22, h: 0.16, color: '#52525B', metal: 0.8, rough: 0.35 },
+      ];
+      baseRings.forEach((r) => {
+        const ring = new THREE.Mesh(
+          new THREE.CylinderGeometry(r.top, r.bot, r.h, 24),
+          new THREE.MeshStandardMaterial({ color: r.color, metalness: r.metal, roughness: r.rough })
+        );
+        ring.position.set(0, r.y, 0);
+        mascotGroup.add(ring);
+      });
+      const tip = new THREE.Mesh(
+        new THREE.SphereGeometry(0.14, 16, 16),
+        new THREE.MeshStandardMaterial({ color: '#27272A', metalness: 0.8, roughness: 0.4 })
+      );
+      tip.position.set(0, -1.23, 0);
+      mascotGroup.add(tip);
+
+      // Dangling cord & plug
+      const cordCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, -1.28, 0),
+        new THREE.Vector3(-0.18, -1.55, 0.06),
+        new THREE.Vector3(-0.55, -1.58, 0.14),
+        new THREE.Vector3(-0.82, -1.35, 0.08),
+      ]);
+      mascotGroup.add(
+        new THREE.Mesh(
+          new THREE.TubeGeometry(cordCurve, 24, 0.032, 8, false),
+          new THREE.MeshStandardMaterial({ color: '#18181B', roughness: 0.6 })
+        )
+      );
+
+      const plugGroup = new THREE.Group();
+      plugGroup.position.set(-0.86, -1.32, 0.08);
+      plugGroup.rotation.set(0, 0, -0.6);
+      const plugBody = new THREE.Mesh(
+        new THREE.BoxGeometry(0.16, 0.18, 0.14),
+        new THREE.MeshStandardMaterial({ color: '#3F3F46', roughness: 0.4, metalness: 0.5 })
+      );
+      const prongGeo = new THREE.CylinderGeometry(0.015, 0.015, 0.12, 8);
+      const prongMat = new THREE.MeshStandardMaterial({ color: '#FFD60A', metalness: 0.8, roughness: 0.2 });
+      const prongL = new THREE.Mesh(prongGeo, prongMat);
+      prongL.position.set(-0.04, 0.14, 0);
+      const prongR = new THREE.Mesh(prongGeo, prongMat);
+      prongR.position.set(0.04, 0.14, 0);
+      plugGroup.add(plugBody, prongL, prongR);
+      mascotGroup.add(plugGroup);
+
+      // -----------------------------------------------------------
+      // 2. Orbiting Electric Ring & Jagged Lightning Arcs
+      // -----------------------------------------------------------
+      const arcGroup = new THREE.Group();
+      showcaseGroup.add(arcGroup);
+
+      const orbitRing = new THREE.Mesh(
+        new THREE.TorusGeometry(1.65, 0.012, 8, 64),
+        new THREE.MeshStandardMaterial({
+          color: '#FFD60A',
+          emissive: '#FFD60A',
+          emissiveIntensity: 1.8,
+          transparent: true,
+          opacity: 0.45,
+          toneMapped: false,
+        })
+      );
+      orbitRing.rotation.set(Math.PI / 2.3, 0.2, 0);
+      arcGroup.add(orbitRing);
+
+      const arcCount = 4;
+      const arcSegments = 8;
+      const arcLines = [];
+      for (let a = 0; a < arcCount; a++) {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array((arcSegments + 1) * 3), 3));
+        const mat = new THREE.LineBasicMaterial({
+          color: a % 2 === 0 ? '#FFD60A' : '#FFFFFF',
+          transparent: true,
+          opacity: 0.85,
+        });
+        const line = new THREE.Line(geo, mat);
+        arcGroup.add(line);
+        arcLines.push(line);
+      }
+
+      function updateArcs(tick) {
+        const radius = 1.65;
+        arcLines.forEach((line, a) => {
+          const baseAngle = (a / arcCount) * Math.PI * 2 + tick * 0.13;
+          const posAttr = line.geometry.getAttribute('position');
+          for (let s = 0; s <= arcSegments; s++) {
+            const frac = s / arcSegments;
+            const ang = baseAngle + frac * 0.9;
+            const jitter = s === 0 || s === arcSegments ? 0 : (Math.random() - 0.5) * 0.22;
+            const yJitter = s === 0 || s === arcSegments ? 0 : (Math.random() - 0.5) * 0.24;
+            const r = radius + jitter;
+            posAttr.setXYZ(s, Math.cos(ang) * r, yJitter, Math.sin(ang) * r);
+          }
+          posAttr.needsUpdate = true;
+        });
+      }
+      updateArcs(0);
+
+      // -----------------------------------------------------------
+      // 3. Mouse-Reactive Instanced Yellow Energy Sparks
+      // -----------------------------------------------------------
+      const sparkCount = 70;
+      const sparkRadius = 4.5;
+      const sparksMesh = new THREE.InstancedMesh(
+        new THREE.SphereGeometry(1, 8, 8),
+        new THREE.MeshStandardMaterial({
+          color: '#FFD60A',
+          emissive: '#FFD60A',
+          emissiveIntensity: 2.4,
+          toneMapped: false,
+        }),
+        sparkCount
+      );
+      showcaseGroup.add(sparksMesh);
+
+      const sparksData = Array.from({ length: sparkCount }, (_, i) => {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        const r = 1.6 + Math.random() * sparkRadius;
+        return {
+          baseX: r * Math.sin(phi) * Math.cos(theta),
+          baseY: (Math.random() - 0.5) * 4.5,
+          baseZ: (Math.random() - 0.5) * 4.0 - 1.0,
+          speed: 0.35 + Math.random() * 0.85,
+          phase: (i / sparkCount) * Math.PI * 2,
+          scale: 0.025 + Math.random() * 0.055,
+        };
+      });
+
+      const dummy = new THREE.Object3D();
+      const pointer = { x: 0, y: 0 };
+
+      function onPointerMove(e) {
+        const rect = targetEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -(((clientY - rect.top) / rect.height) * 2 - 1);
+      }
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      targetEl.addEventListener('touchmove', onPointerMove, { passive: true });
+
+      // Lifecycle & performance guards
+      let isVisible = true;
+      let isTabActive = !document.hidden;
+      let rafId = 0;
+      let arcTick = 0;
+      const clock = new THREE.Clock();
+
+      const arcTimer = setInterval(() => {
+        if (isVisible && isTabActive) {
+          arcTick = (arcTick + 1) % 1000;
+          updateArcs(arcTick);
+        }
+      }, 170);
+
+      let elapsed = 0;
+
+      function animate() {
+        rafId = requestAnimationFrame(animate);
+        if (!isVisible || !isTabActive) return;
+
+        const dt = Math.min(clock.getDelta(), 0.05);
+        elapsed += dt;
+        const t = elapsed;
+        const smooth = 1 - Math.exp(-5.5 * dt);
+
+        // Mascot float & pointer tilt
+        mascotGroup.position.y = Math.sin(t * 1.3) * 0.16;
+        const targetRotY = pointer.x * 0.42;
+        const targetRotX = -pointer.y * 0.22;
+        mascotGroup.rotation.y += (targetRotY - mascotGroup.rotation.y) * smooth;
+        mascotGroup.rotation.x += (targetRotX - mascotGroup.rotation.x) * smooth;
+        mascotGroup.rotation.z = Math.sin(t * 0.9) * 0.05;
+
+        filamentMat.emissiveIntensity = 2.1 + Math.sin(t * 4.2) * 0.45;
+        const haloScale = 1 + Math.sin(t * 2.2) * 0.06;
+        haloMesh.scale.set(haloScale, haloScale, haloScale);
+        const glowScale = 3.5 + Math.sin(t * 2.2) * 0.18;
+        glowSprite.scale.set(glowScale, glowScale, 1);
+
+        // Orbiting electric arcs
+        arcGroup.rotation.y = t * 0.55;
+        arcGroup.rotation.z = Math.sin(t * 0.8) * 0.18;
+
+        // Sparks particle update
+        const px = pointer.x * 1.4;
+        const py = pointer.y * 1.1;
+        for (let i = 0; i < sparksData.length; i++) {
+          const p = sparksData[i];
+          const orbitAngle = t * p.speed * 0.35 + p.phase;
+          const x = p.baseX + Math.cos(orbitAngle) * 0.35 + px * 0.25;
+          const y = p.baseY + Math.sin(t * p.speed + p.phase) * 0.45 + py * 0.25;
+          const z = p.baseZ + Math.sin(orbitAngle) * 0.25;
+
+          dummy.position.set(x, y, z);
+          const pulse = 0.75 + Math.sin(t * 3 + p.phase) * 0.35;
+          dummy.scale.setScalar(p.scale * pulse);
+          dummy.updateMatrix();
+          sparksMesh.setMatrixAt(i, dummy.matrix);
+        }
+        sparksMesh.instanceMatrix.needsUpdate = true;
+
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      // Resize handler
+      const resizeObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const w = Math.max(1, entry.contentRect.width);
+          const h = Math.max(1, entry.contentRect.height);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+      });
+      resizeObserver.observe(targetEl);
+
+      // Pause when off-screen or hidden tab
+      const intersectionObserver = new IntersectionObserver(
+        ([entry]) => { isVisible = entry.isIntersecting; },
+        { threshold: 0.05 }
+      );
+      intersectionObserver.observe(targetEl);
+
+      const onVisibility = () => { isTabActive = !document.hidden; };
+      document.addEventListener('visibilitychange', onVisibility);
+
+      // Cleanup helper
+      return () => {
+        cancelAnimationFrame(rafId);
+        clearInterval(arcTimer);
+        window.removeEventListener('pointermove', onPointerMove);
+        document.removeEventListener('visibilitychange', onVisibility);
+        resizeObserver.disconnect();
+        intersectionObserver.disconnect();
+        scene.traverse((obj) => {
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) {
+            if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
+            else obj.material.dispose();
+          }
+        });
+        renderer.dispose();
+      };
+    }
+
+    initZeroWattsBulbScene(container);
+  </script>
+</body>
+</html>
